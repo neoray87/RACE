@@ -1386,44 +1386,119 @@
     .nitro-bar { height:12px; }
   }
 
+  /* ================= phone touch controls: big thumb targets =================
+     Sized off viewport height so a landscape phone (the way the game is
+     played) gets large pedals and steering buttons, instead of the old
+     fixed sizes that shrank further under the short-height queries. */
+  .touch { bottom:calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+  .touch.steer { left:calc(16px + env(safe-area-inset-left,0px)); }
+  .touch.pedals { right:calc(16px + env(safe-area-inset-right,0px)); gap:16px;
+    --gas-w:clamp(80px,21vh,102px); --brake-w:clamp(110px,29vh,136px); --nitro-s:clamp(64px,17vh,78px); }
+  .steer-btns { gap:18px; }
+  .steer-btn { width:clamp(84px,22.5vh,108px); height:clamp(84px,22.5vh,108px); border-width:2.5px; }
+  .steer-btn svg { width:clamp(38px,10vh,48px); height:clamp(38px,10vh,48px); }
+  .wheel-wrap { width:clamp(154px,43vh,200px); height:clamp(154px,43vh,200px); }
+  .reset-btn { width:clamp(54px,14.5vh,62px); height:clamp(54px,14.5vh,62px); bottom:calc(100% + 14px); }
+  .reset-btn svg { width:26px; height:26px; }
+  /* beside the big wheel, not above it (above would cover the minimap) */
+  body[data-steer="wheel"] .reset-btn { left:calc(100% + 12px); bottom:6px; }
+  .pedal { gap:6px; }
+  .pedal.gas svg { width:var(--gas-w); height:auto; }
+  .pedal.brake svg { width:var(--brake-w); height:auto; }
+  .pedal .pedal-label { font-size:17px; padding:3px 15px; border-radius:99px;
+    background:rgba(5,8,16,.55); border:1px solid rgba(255,255,255,.16);
+    backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+  .nitro-btn { width:var(--nitro-s); height:var(--nitro-s);
+    right:calc(var(--gas-w) + 16px + var(--brake-w)/2 - var(--nitro-s)/2); bottom:calc(100% + 14px); }
+  .nitro-btn svg { width:30px; height:30px; margin-bottom:11px; }
+  .nitro-btn small { font-size:11.5px; bottom:8px; }
+  @media (max-height:340px) {
+    .steer-btn { width:76px; height:76px; }
+    .wheel-wrap { width:140px; height:140px; }
+    .touch.pedals { --gas-w:74px; --brake-w:102px; --nitro-s:58px; }
+    .reset-btn { width:50px; height:50px; }
+  }
+
   /* ================= auth: login / register / guest ================= */
-  #authOverlay { z-index:90; /* above the rotate prompt: sign in first, then turn the phone */ background:radial-gradient(ellipse at 50% 34%, rgba(20,10,48,.42), rgba(6,3,18,.78) 78%);
-    backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
-  .auth-card { width:min(440px,100%); text-align:center; padding:24px 26px 20px; }
-  .auth-logo { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:2px; }
-  .auth-logo .flag { width:40px; height:40px; border-radius:12px; display:grid; place-items:center;
-    background:linear-gradient(150deg,var(--red2,#ff4d2e),#7a0d08); box-shadow:0 8px 20px rgba(0,0,0,.4); }
-  .auth-logo .flag svg { width:26px; height:26px; }
-  .auth-card h1 { font-size:clamp(32px,8vw,44px); }
-  .auth-card .sub { margin:4px 0 14px; font-size:15px; }
-  .auth-close { position:absolute; top:10px; inset-inline-end:10px; width:36px; height:36px; border-radius:11px;
-    border:1px solid var(--line); background:rgba(255,255,255,.07); color:#fff; font-size:17px; font-weight:900; z-index:2; }
-  .auth-tabs { display:flex; gap:8px; margin-bottom:14px; }
-  .auth-tabs button { flex:1; padding:11px 4px; border-radius:14px; font-size:16.5px; font-weight:900;
-    background:rgba(255,255,255,.07); color:#cfc4f5; border:2px solid rgba(255,255,255,.15);
-    transition:transform .12s, background .12s, border-color .12s; }
-  .auth-tabs button[aria-pressed="true"] { background:linear-gradient(160deg, rgba(255,209,102,.28), rgba(255,123,84,.2));
-    color:#ffd166; border-color:#ffd166; }
-  .auth-field { text-align:right; margin-bottom:10px; }
-  .auth-field .net-label { margin:0 2px 5px; }
-  .auth-field .net-input { text-align:right; }
-  .auth-status { min-height:22px; margin:10px 2px 0; font-size:14px; font-weight:800; color:#ffe3ae; line-height:1.5; }
-  .auth-status.err { color:#ffb3c1; }
-  .auth-status.ok { color:#8ef0b3; }
-  .auth-submit { margin-top:12px; }
+  #authOverlay { z-index:90; /* above the rotate prompt: sign in first, then turn the phone */
+    background:radial-gradient(ellipse 90% 62% at 50% 28%, rgba(225,6,0,.17), transparent 62%),
+      radial-gradient(ellipse at 50% 34%, rgba(17,22,36,.45), rgba(4,6,12,.84) 82%);
+    backdrop-filter:blur(7px) saturate(1.15); -webkit-backdrop-filter:blur(7px) saturate(1.15);
+    padding-top:calc(14px + env(safe-area-inset-top,0px));
+    padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    justify-content:flex-start; }
+  #authOverlay .auth-card { margin-block:auto; }
+  .auth-card { width:min(440px,100%); text-align:center; padding:26px 28px 22px; border-radius:24px;
+    background:linear-gradient(168deg, rgba(25,31,49,.97), rgba(9,12,20,.98) 58%);
+    box-shadow:0 30px 70px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.1); }
+  .auth-card::before { border-radius:24px; }
+  .auth-logo { display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:4px; }
+  .auth-logo .flag { width:48px; height:48px; border-radius:14px; display:grid; place-items:center; transform:rotate(-4deg);
+    background:linear-gradient(150deg,var(--red2),#7a0d08);
+    box-shadow:0 12px 26px rgba(225,6,0,.42), inset 0 1px 0 rgba(255,255,255,.35); }
+  .auth-logo .flag svg { width:30px; height:30px; }
+  .auth-card h1 { font-size:clamp(34px,8vw,46px); letter-spacing:-.01em; }
+  .auth-card .sub { margin:6px auto 18px; max-width:36ch; font-size:15px; color:var(--muted); }
+  .auth-close { position:absolute; top:12px; inset-inline-end:12px; width:38px; height:38px; border-radius:12px;
+    border:1px solid var(--line); background:rgba(255,255,255,.07); color:#fff; font-size:17px; font-weight:900; z-index:2;
+    transition:background .15s, transform .08s; }
+  .auth-close:hover { background:rgba(255,255,255,.15); }
+  .auth-close:active { transform:scale(.93); }
+  .auth-tabs { display:flex; gap:5px; margin-bottom:18px; padding:5px; border-radius:16px;
+    background:rgba(255,255,255,.05); border:1px solid var(--line); }
+  .auth-tabs button { flex:1; padding:11px 4px; min-height:48px; border-radius:12px; font-size:16.5px; font-weight:900;
+    background:transparent; color:var(--muted); border:none;
+    transition:background .15s, color .15s, box-shadow .15s; }
+  .auth-tabs button:hover { color:#fff; }
+  .auth-tabs button[aria-pressed="true"] { background:linear-gradient(180deg,var(--red2),var(--red)); color:#fff;
+    box-shadow:0 8px 20px rgba(225,6,0,.38), inset 0 1px 0 rgba(255,255,255,.3); }
+  .auth-field { text-align:right; margin-bottom:12px; }
+  .auth-field .net-label { margin:0 3px 6px; font-size:13px; color:#c9d2e4; }
+  .auth-field .net-input { text-align:right; min-height:54px; padding:13px 15px; border-radius:14px;
+    background:rgba(255,255,255,.055); border:1.5px solid rgba(255,255,255,.16);
+    transition:border-color .15s, background .15s, box-shadow .15s; }
+  .auth-field .net-input::placeholder { color:#6b7690; font-weight:600; }
+  .auth-field .net-input:hover { border-color:rgba(255,255,255,.3); }
+  .auth-field .net-input:focus { border-color:var(--red2); background:rgba(255,255,255,.08);
+    box-shadow:0 0 0 3.5px rgba(225,6,0,.24); }
+  .auth-field .net-input:-webkit-autofill { -webkit-text-fill-color:#fff; caret-color:#fff;
+    -webkit-box-shadow:0 0 0 60px #171d2e inset; }
+  .auth-status { margin:0; font-size:14px; font-weight:800; color:#ffe9b0; line-height:1.55; }
+  .auth-status:not(:empty) { margin:12px 0 2px; padding:10px 14px; border-radius:13px; text-align:right;
+    background:rgba(255,197,49,.1); border:1px solid rgba(255,197,49,.4); }
+  .auth-status.err { color:#ffc2cd; }
+  .auth-status.err:not(:empty) { background:rgba(225,6,0,.13); border-color:rgba(255,90,78,.5); }
+  .auth-status.ok { color:#9df0bb; }
+  .auth-status.ok:not(:empty) { background:rgba(74,222,128,.1); border-color:rgba(74,222,128,.45); }
+  .auth-submit { margin-top:14px; min-height:58px; font-size:21px; border-radius:15px; }
+  .auth-submit:hover:not([disabled]) { filter:brightness(1.07); }
   .auth-submit[disabled], .auth-guest[disabled] { opacity:.55; pointer-events:none; }
-  .auth-divider { display:flex; align-items:center; gap:12px; margin:16px 0 12px;
+  .auth-divider { display:flex; align-items:center; gap:14px; margin:20px 0 14px;
     color:var(--muted); font-size:13px; font-weight:900; }
-  .auth-divider::before, .auth-divider::after { content:""; flex:1; height:1px; background:var(--line); }
-  .google-wrap { display:flex; justify-content:center; min-height:44px; }
-  .google-disabled { width:100%; max-width:340px; display:flex; align-items:center; justify-content:center; gap:10px;
-    padding:11px 16px; border-radius:99px; border:1px solid rgba(255,255,255,.25);
-    background:rgba(255,255,255,.88); color:#3c4043; font-size:15.5px; font-weight:700; opacity:.55; cursor:not-allowed; }
-  .google-disabled svg { width:19px; height:19px; flex:none; }
-  .auth-note { margin:10px 2px 0; font-size:12.5px; font-weight:700; color:var(--muted); line-height:1.6; }
-  .auth-account-name { font-size:19px; font-weight:900; color:#ffd166; margin:6px 0 14px; overflow-wrap:anywhere; }
-  .auth-spinner { width:44px; height:44px; margin:14px auto 6px; border-radius:50%;
-    border:5px solid rgba(255,255,255,.16); border-top-color:#ffd166; animation:authSpin .8s linear infinite; }
+  .auth-divider::before, .auth-divider::after { content:""; flex:1; height:1px; }
+  .auth-divider::before { background:linear-gradient(90deg,transparent,var(--line)); }
+  .auth-divider::after { background:linear-gradient(90deg,var(--line),transparent); }
+  .google-wrap { display:block; width:100%; min-height:48px; }
+  #googleBtn { width:100%; display:flex; justify-content:center; }
+  #googleBtn:empty { display:none; }
+  .google-disabled { width:100%; min-height:50px; display:flex; align-items:center; justify-content:center; gap:11px;
+    padding:12px 18px; border-radius:99px; border:1px solid rgba(255,255,255,.22);
+    background:#1b2130; color:#e8ecf4; font-size:16px; font-weight:700; opacity:.72; cursor:not-allowed; }
+  .google-disabled svg { width:20px; height:20px; flex:none; }
+  .auth-guest { min-height:52px; margin-top:14px; border-radius:15px; font-size:16.5px;
+    background:rgba(255,255,255,.04); transition:background .15s, border-color .15s, color .15s, transform .08s; }
+  .auth-guest:hover:not([disabled]) { background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.45); color:#fff; }
+  .auth-guest:active { transform:translateY(2px); }
+  .auth-note { margin:12px 0 0; padding:10px 14px; border-radius:13px; background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.08); font-size:12.5px; font-weight:700; color:var(--muted); line-height:1.65; }
+  #googleNote:empty { display:none; }
+  .auth-card button:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  .auth-account-name { display:inline-block; font-size:20px; font-weight:900; color:#fff; margin:4px 0 14px;
+    padding:8px 22px; border-radius:99px; overflow-wrap:anywhere;
+    background:linear-gradient(180deg,var(--red2),var(--red)); box-shadow:0 10px 24px rgba(225,6,0,.38); }
+  .auth-spinner { width:46px; height:46px; margin:16px auto 8px; border-radius:50%;
+    border:5px solid rgba(255,255,255,.14); border-top-color:var(--red2); border-inline-end-color:var(--gold);
+    animation:authSpin .8s linear infinite; }
   @keyframes authSpin { to { transform:rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .auth-spinner { animation:none; } }
   .account-btn { display:flex; align-items:center; gap:8px; border-radius:14px; padding:7px 12px;
@@ -1434,14 +1509,36 @@
   @media (max-width:640px) {
     .account-btn .acc-action { display:none; }
     .account-btn .acc-name { max-width:72px; }
-    .auth-card { padding:18px 18px 16px; }
+    .auth-card { padding:20px 18px 16px; }
+    .auth-logo .flag { width:42px; height:42px; }
+    .auth-logo .flag svg { width:26px; height:26px; }
+    .auth-card .sub { margin-bottom:12px; font-size:14.5px; }
+    .auth-tabs { margin-bottom:12px; }
+    .auth-tabs button { min-height:45px; padding:9px 4px; }
+    .auth-field { margin-bottom:10px; }
+    .auth-field .net-input { min-height:50px; padding:11px 14px; }
+    .auth-submit { min-height:54px; margin-top:12px; }
+    .auth-divider { margin:15px 0 11px; }
+    .auth-guest { min-height:49px; margin-top:11px; }
+    .auth-note { margin-top:9px; padding:8px 11px; }
   }
   @media (max-height:560px) {
     .auth-card { padding:14px 20px 14px; }
-    .auth-card h1 { font-size:30px; }
-    .auth-card .sub { margin-bottom:10px; font-size:13.5px; }
+    .auth-logo .flag { width:38px; height:38px; border-radius:11px; }
+    .auth-logo .flag svg { width:24px; height:24px; }
+    .auth-card h1 { font-size:29px; }
+    .auth-card .sub { margin:2px auto 10px; font-size:13px; }
     .auth-tabs { margin-bottom:10px; }
-    .auth-divider { margin:11px 0 9px; }
+    .auth-tabs button { padding:8px 4px; min-height:42px; font-size:15.5px; }
+    .auth-field { margin-bottom:8px; }
+    .auth-field .net-label { margin-bottom:4px; }
+    .auth-field .net-input { min-height:46px; padding:10px 13px; }
+    .auth-submit { margin-top:10px; min-height:50px; font-size:19px; }
+    .auth-divider { margin:12px 0 10px; }
+    .google-wrap { min-height:44px; }
+    .google-disabled { min-height:44px; padding:9px 16px; }
+    .auth-guest { min-height:46px; margin-top:10px; }
+    .auth-note { margin-top:9px; padding:8px 11px; font-size:11.5px; }
   }
 </style>
 </head>
@@ -1655,15 +1752,15 @@
         <form id="authForm" novalidate>
           <div class="auth-field" id="authUsernameField" hidden>
             <label class="net-label" for="authUsername">שם משתמש</label>
-            <input id="authUsername" class="net-input" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false" dir="auto">
+            <input id="authUsername" class="net-input" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false" dir="auto" placeholder="בחר שם משתמש" enterkeyhint="next">
           </div>
           <div class="auth-field">
             <label class="net-label" for="authIdentifier" id="authIdLabel">אימייל או שם משתמש</label>
-            <input id="authIdentifier" class="net-input" maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false" dir="auto">
+            <input id="authIdentifier" class="net-input" maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false" dir="auto" placeholder="you@example.com" enterkeyhint="next">
           </div>
           <div class="auth-field">
             <label class="net-label" for="authPassword">סיסמה</label>
-            <input id="authPassword" class="net-input" type="password" maxlength="72" autocomplete="current-password" dir="ltr" style="text-align:left">
+            <input id="authPassword" class="net-input" type="password" maxlength="72" autocomplete="current-password" dir="ltr" style="text-align:left" placeholder="••••••••" enterkeyhint="done">
           </div>
           <div class="auth-status" id="authStatus" role="status" aria-live="polite"></div>
           <button class="big-btn auth-submit" id="authSubmit" type="submit">התחברות</button>
@@ -8413,9 +8510,12 @@ function updateCamera(dt) {
                 }, function (e) { authFail(e, null); });
             }
           });
+          /* full card width, dark theme to sit inside the login card */
+          var gw = Math.round(Math.min(388, Math.max(240,
+            (authEl.googleBtn.parentElement.clientWidth || 320))));
           google.accounts.id.renderButton(authEl.googleBtn, {
-            theme: "outline", size: "large", shape: "pill",
-            text: "continue_with", locale: "he", width: 320
+            theme: "filled_black", size: "large", shape: "pill",
+            text: "continue_with", locale: "he", width: gw, logo_alignment: "left"
           });
           authEl.googleDisabledBtn.hidden = true;
           authEl.googleNote.textContent = "";
