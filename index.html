@@ -1634,8 +1634,8 @@
         <div id="netOff">
           <label class="net-label" for="netName">השם שלך במרוץ</label>
           <input id="netName" class="net-input" maxlength="14" value="נהוראי" autocomplete="off">
-          <label class="net-label" for="netServer">כתובת שרת משלך (לא חובה)</label>
-          <input id="netServer" class="net-input" placeholder="ריק = חיבור ישיר בלי שרת" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <label class="net-label" for="netServer">כתובת השרת שלך ב־Render (מולאה מראש)</label>
+          <input id="netServer" class="net-input" value="wss://race-t2l9.onrender.com" placeholder="ריק = חיבור ישיר בלי שרת" autocomplete="off" autocapitalize="none" spellcheck="false">
           <div class="net-cols">
             <div class="net-box">
               <b>פותח חדר?</b>
@@ -1651,7 +1651,7 @@
               </div>
             </div>
           </div>
-          <p class="net-note">כולם צריכים לפתוח את אותו קישור של המשחק. בלי שרת, החיבור עובר ישיר בין המכשירים שלכם — גם אחרי שמעלים את המשחק ל־GitHub Pages האונליין עובד בדיוק ככה, רק עם הקוד. אם העלית את שרת המשחק (server.js) ל־Render או Railway, הכנס כאן את הכתובת שלו וכל החברים מכניסים את אותה כתובת — אז השרת גם מריץ אנטי־צ'יט: דוחה מהירות לא הגיונית וקפיצות מיקום, ומנתק אחרי 10 חשדות.</p>
+          <p class="net-note">כולם צריכים לפתוח את אותו קישור של המשחק. כתובת השרת שלך כבר מולאה כאן מראש, וגם אצל החברים שפותחים את המשחק — אז אחד פותח חדר, שולח את הקוד, והשאר רק מכניסים אותו. השרת גם מריץ אנטי־צ'יט: דוחה מהירות לא הגיונית וקפיצות מיקום, ומנתק אחרי 10 חשדות. אם השרת ישן (בחינם ב־Render הוא נרדם כשלא משחקים), החיבור הראשון יכול לקחת עד דקה להתעורר — פשוט מחכים. רוצה בלי שרת? מחק את הכתובת והחיבור יעבור ישיר בין המכשירים.</p>
         </div>
         <div id="netRoom" hidden>
           <div class="net-room-head">
@@ -6781,8 +6781,8 @@ function updateCamera(dt) {
     peer: null, isHost: false, code: "", myId: "", name: "נהוראי",
     conns: {}, hostConn: null, roster: [], mapIdx: 0, fillBots: true,
     offset: 0, sendT: 0, pingT: 0, sentCar: -1, results: {},
-    prevMap: 0, joinTimer: 0, retries: 0,
-    viaServer: false, ws: null, suspects: {}, valState: {}
+    prevMap: 0, joinTimer: 0, wakeTimer: 0, retries: 0,
+    viaServer: false, legacy: false, ws: null, suspects: {}, valState: {}
   };
   var netEl = {};
   ["netOff", "netRoom", "netName", "netServer", "netCodeInput", "netCode", "netRoster", "netCount",
@@ -6861,11 +6861,35 @@ function updateCamera(dt) {
       try { net.ws.send(JSON.stringify(obj)); } catch (e) {}
     }
   }
+  /* The first server uploaded to Render speaks an older, simpler
+     protocol ({type:...} instead of {t:...}): it generates the room
+     code itself, owns the lobby/start/state/finish messages and has
+     no generic relay — so no chat, car or name changes mid-room, and
+     one race per room. The game detects it from its first reply and
+     translates; data:application/javascript;base64,LyogPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09CiAgINee16jXldelINep16fXmdei15Qg4oCUINep16jXqiDXkNeV16DXnNeZ15nXnyAo15DXldek16bXmdeV16DXnNeZKQogICAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KICAg15TXntep15fXpyDXoteV15HXkyDXktedINeR15zXmSDXqdeo16osINeR15fXmdeR15XXqCDXmdep15nXqCDXkdeZ158g15TXnteb16nXmdeo15nXnS4g15TXqdeo16og15TXlteUCiAgINeU15XXkCDXnNee15kg16nXqNeV16bXlCDXnNeU16LXnNeV16og16nXqNeqINee16nXnNeVOiDXlNeV15Ag157XkteZ16kg15DXqiDXlNee16nXl9enINei16bXnteVLAogICDXnteX15HXqCDXkdeZ158g15TXl9eR16jXmdedINeR15fXk9eo15nXnSDXotedINen15XXkywg157XoteR15nXqCDXkNeqINee16bXkdeZINeU16jXm9eR15nXnSwKICAg15XXnteo15nXpSDXkNeg15jXmda+16Yn15nXmCDigJQg157XpteRINeo15vXkSDXotedINee15TXmdeo15XXqiDXnNeQINeU15LXmdeV16DXmdeqINeQ15Ug16fXpNeZ16bXqgogICDXnteZ16fXldedINeg15PXl9eULCDXldeQ15fXqNeZIDEwINeX16nXk9eV16og15TXqdeX16fXnyDXnteg15XXqtenINee15TXl9eT16guCgogICDXlNei15zXkNeUOiDXqdeZ150g15DXqiBzZXJ2ZXIuanMg15XWvnBhY2thZ2UuanNvbiDXkdeq15nXp9eZ15nXlCDXlNeo15DXqdeZ16og16nXnAogICDXlNek16jXldeZ16fXmCwg15zXmdeTIGluZGV4Lmh0bWwg15XXqteZ16fXmdeZ16ogYXNzZXRzLCDXldeU16LXnNeUINec1r5SZW5kZXIg15DXlQogICBSYWlsd2F5ICjXpNen15XXk9eqINeU16rXl9ec15Q6IG5wbSBzdGFydCkuINeQ15fXqCDXm9eaINeU15vXoNehINeQ16og15vXqteV15HXqgogICDXlNep16jXqiDXkdep15PXlCDCq9eb16rXldeR16og16nXqNeqINee16nXnNeawrsg15HXnNep15XXoNeZ16og15TXkNeV16DXnNeZ15nXnyDXkdee16nXl9enIOKAlAogICDXldeb15wg15TXl9eR16jXmdedINee15vXoNeZ16HXmdedINeQ16og15DXldeq15Qg15vXqteV15HXqiDXldeQ16og16fXldeTINeU15fXk9eoLgogICA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0gKi8KInVzZSBzdHJpY3QiOwpjb25zdCBodHRwID0gcmVxdWlyZSgiaHR0cCIpOwpjb25zdCBmcyA9IHJlcXVpcmUoImZzIik7CmNvbnN0IHBhdGggPSByZXF1aXJlKCJwYXRoIik7CmNvbnN0IHsgV2ViU29ja2V0U2VydmVyIH0gPSByZXF1aXJlKCJ3cyIpOwoKY29uc3QgUE9SVCA9IHByb2Nlc3MuZW52LlBPUlQgfHwgMzAwMDsKY29uc3QgTUFYX1BMQVlFUlMgPSA4OyAgICAgICAgICAvKiDXl9eR16jXmdedINeR15fXk9eoOyDXkdeV15jXmdedINee157XnNeQ15nXnSDXkNeqINeU15LXqNeZ15Mg15zWvjIwICovCmNvbnN0IE1BWF9TVVNQRUNUUyA9IDEwOyAgICAgICAgLyog15fXqdeT15XXqiDXkNeg15jXmda+16Yn15nXmCDXnNek16DXmSDXoNeZ16rXldenICovCmNvbnN0IE1BWF9TUEVFRCA9IDk1OyAgICAgICAgICAgLyog154v16kg4oCUINee16LXnCDXlNee15TXmdeo15XXqiDXlNee16fXodeZ157XnNeZ16og15TXkNek16nXqNeZ16og15HXntep15fXpyAqLwpjb25zdCBNQVhfSlVNUF9SQVRFID0gODg7ICAgICAgIC8qINeeL9epIOKAlCDXp9em15Eg16rXoNeV16LXlCDXnten16HXmdee15zXmSDXlNeS15nXldeg15kg15HXmdefINee16bXkdeZ150gKi8KCi8qIC0tLS0tLS0tLS0gc3RhdGljIGhvc3Rpbmc6IHRoZSBnYW1lIGl0c2VsZiAtLS0tLS0tLS0tICovCmNvbnN0IFJPT1QgPSBmcy5leGlzdHNTeW5jKHBhdGguam9pbihfX2Rpcm5hbWUsICJpbmRleC5odG1sIikpCiAgPyBfX2Rpcm5hbWUKICA6IHBhdGguam9pbihfX2Rpcm5hbWUsICIuLiIpOwpjb25zdCBNSU1FID0gewogICIuaHRtbCI6ICJ0ZXh0L2h0bWw7IGNoYXJzZXQ9dXRmLTgiLAogICIuanMiOiAidGV4dC9qYXZhc2NyaXB0OyBjaGFyc2V0PXV0Zi04IiwKICAiLmNzcyI6ICJ0ZXh0L2NzczsgY2hhcnNldD11dGYtOCIsCiAgIi5wbmciOiAiaW1hZ2UvcG5nIiwgIi5qcGciOiAiaW1hZ2UvanBlZyIsICIud2VicCI6ICJpbWFnZS93ZWJwIiwKICAiLnN2ZyI6ICJpbWFnZS9zdmcreG1sIiwgIi5pY28iOiAiaW1hZ2UveC1pY29uIgp9Owpjb25zdCBzZXJ2ZXIgPSBodHRwLmNyZWF0ZVNlcnZlcigocmVxLCByZXMpID0+IHsKICBjb25zdCB1cmwgPSBkZWNvZGVVUklDb21wb25lbnQoKHJlcS51cmwgfHwgIi8iKS5zcGxpdCgiPyIpWzBdKTsKICBjb25zdCByZWwgPSB1cmwgPT09ICIvIiA/ICJpbmRleC5odG1sIiA6IHVybC5yZXBsYWNlKC9eXC8rLywgIiIpOwogIGNvbnN0IGZpbGUgPSBwYXRoLmpvaW4oUk9PVCwgcmVsKTsKICBpZiAoIWZpbGUuc3RhcnRzV2l0aChST09UKSB8fCAhKHJlbCA9PT0gImluZGV4Lmh0bWwiIHx8IHJlbC5zdGFydHNXaXRoKCJhc3NldHMvIikpKSB7CiAgICByZXMud3JpdGVIZWFkKDQwNCk7IHJlcy5lbmQoIm5vdCBmb3VuZCIpOyByZXR1cm47CiAgfQogIGZzLnJlYWRGaWxlKGZpbGUsIChlcnIsIGRhdGEpID0+IHsKICAgIGlmIChlcnIpIHsgcmVzLndyaXRlSGVhZCg0MDQpOyByZXMuZW5kKCJub3QgZm91bmQiKTsgcmV0dXJuOyB9CiAgICByZXMud3JpdGVIZWFkKDIwMCwgeyAiQ29udGVudC1UeXBlIjogTUlNRVtwYXRoLmV4dG5hbWUoZmlsZSldIHx8ICJhcHBsaWNhdGlvbi9vY3RldC1zdHJlYW0iIH0pOwogICAgcmVzLmVuZChkYXRhKTsKICB9KTsKfSk7CgovKiAtLS0tLS0tLS0tIHJvb21zICsgcmVsYXkgKyBhbnRpLWNoZWF0IC0tLS0tLS0tLS0gKi8KY29uc3Qgcm9vbXMgPSBuZXcgTWFwKCk7IC8qIGNvZGUgLT4geyBob3N0SWQsIG1lbWJlcnM6IE1hcDxpZCwgd3M+IH0gKi8KCmZ1bmN0aW9uIGNsZWFuTmFtZShzKSB7CiAgcyA9IFN0cmluZyhzIHx8ICIiKS5yZXBsYWNlKC9bPD4mIiddL2csICIiKS50cmltKCkuc2xpY2UoMCwgMTQpOwogIHJldHVybiBzIHx8ICLXoNeU15IiOwp9CmZ1bmN0aW9uIHNlbmQod3MsIG9iaikgewogIGlmICh3cyAmJiB3cy5yZWFkeVN0YXRlID09PSB3cy5PUEVOKSB7CiAgICB0cnkgeyB3cy5zZW5kKEpTT04uc3RyaW5naWZ5KG9iaikpOyB9IGNhdGNoIChlKSB7IC8qIHNvY2tldCBkeWluZyAqLyB9CiAgfQp9CmZ1bmN0aW9uIG5ld0lkKCkgewogIHJldHVybiBNYXRoLnJhbmRvbSgpLnRvU3RyaW5nKDM2KS5zbGljZSgyLCA4KSArIE1hdGgucmFuZG9tKCkudG9TdHJpbmcoMzYpLnNsaWNlKDIsIDgpOwp9CgovKiBBbnRpLWNoZWF0OiBhIHZlaGljbGUgc3RhdGUgaXMgcGxhdXNpYmxlIG9ubHkgaWYgaXRzIHNwZWVkIGlzCiAgIHdpdGhpbiB3aGF0IHRoZSBmYXN0ZXN0IGNhciBjYW4gZG8sIGl0IHN0YXlzIG5lYXIgdGhlIHRyYWNrLCBhbmQKICAgaXQgZGlkIG5vdCB0ZWxlcG9ydCDigJQgcG9zaXRpb24gYW5kIHJhY2UgcHJvZ3Jlc3MgbWF5IG5vdCBqdW1wCiAgIGZ1cnRoZXIgdGhhbiB0b3Agc3BlZWQgYWxsb3dzIGZvciB0aGUgdGltZSBzaW5jZSB0aGUgbGFzdAogICBhY2NlcHRlZCBzdGF0ZS4gKEEgcmVzcGF3biBtb3ZlcyB0aGUgY2FyIHNpZGV3YXlzIGJhY2sgdG8gdGhlCiAgIHRyYWNrIHdpdGhvdXQgZ2FpbmluZyBwcm9ncmVzcywgc28gaXQgbmVlZHMgQk9USCBqdW1wcyB0byBjb3VudAogICBhcyBhIHRlbGVwb3J0LikgUmVqZWN0ZWQgc3RhdGVzIGFyZSBkcm9wcGVkLCBuZXZlciByZWxheWVkLiAqLwpmdW5jdGlvbiB2YWxpZGF0ZVNuYXBzaG90KGNsaWVudCwgZCkgewogIGlmICghZCB8fCB0eXBlb2YgZCAhPT0gIm9iamVjdCIpIHJldHVybiBmYWxzZTsKICBjb25zdCBudW1zID0gW2QueCwgZC55LCBkLnosIGQuaCwgZC50b3RhbCwgZC5sYXQsIGQuc3BdOwogIGZvciAoY29uc3QgbiBvZiBudW1zKSBpZiAoIU51bWJlci5pc0Zpbml0ZSgrbikpIHJldHVybiBmYWxzZTsKICBpZiAoTWF0aC5hYnMoK2Quc3ApID4gTUFYX1NQRUVEKSByZXR1cm4gZmFsc2U7CiAgaWYgKE1hdGguYWJzKCtkLmxhdCkgPiAxOCkgcmV0dXJuIGZhbHNlOwogIGNvbnN0IG5vdyA9IERhdGUubm93KCk7CiAgY29uc3QgbGFzdCA9IGNsaWVudC5sYXN0U25hcDsKICBpZiAoIWxhc3QgfHwgbm93IC0gbGFzdC5hdCA+IDIwMDApIHsKICAgIGNsaWVudC5sYXN0U25hcCA9IHsgYXQ6IG5vdywgeDogK2QueCwgejogK2QueiwgdG90YWw6ICtkLnRvdGFsIH07CiAgICByZXR1cm4gdHJ1ZTsKICB9CiAgY29uc3QgZHQgPSBNYXRoLm1heCgwLjAzLCAobm93IC0gbGFzdC5hdCkgLyAxMDAwKTsKICBjb25zdCBwb3NKdW1wID0gTWF0aC5oeXBvdCgrZC54IC0gbGFzdC54LCArZC56IC0gbGFzdC56KTsKICBjb25zdCB0b3RhbEp1bXAgPSArZC50b3RhbCAtIGxhc3QudG90YWw7CiAgY29uc3QgYWxsb3dhbmNlID0gTUFYX0pVTVBfUkFURSAqIGR0ICsgMTA7CiAgaWYgKHBvc0p1bXAgPiBhbGxvd2FuY2UgJiYgdG90YWxKdW1wID4gYWxsb3dhbmNlKSByZXR1cm4gZmFsc2U7IC8qIHRlbGVwb3J0IGFoZWFkICovCiAgaWYgKHRvdGFsSnVtcCA8IC0oTUFYX0pVTVBfUkFURSAqIGR0ICsgMTUpKSByZXR1cm4gZmFsc2U7ICAgICAgIC8qIHRlbGVwb3J0IGJhY2sgLyBsYXAgc2tpcCAqLwogIGNsaWVudC5sYXN0U25hcCA9IHsgYXQ6IG5vdywgeDogK2QueCwgejogK2QueiwgdG90YWw6ICtkLnRvdGFsIH07CiAgcmV0dXJuIHRydWU7Cn0KCmZ1bmN0aW9uIHJlbW92ZUZyb21Sb29tKHdzLCBraWNrZWQpIHsKICBjb25zdCBjID0gd3MuX25ldDsKICBpZiAoIWMgfHwgIWMuY29kZSkgcmV0dXJuOwogIGNvbnN0IHJvb20gPSByb29tcy5nZXQoYy5jb2RlKTsKICBjLmNvZGUgPSBudWxsOwogIGlmICghcm9vbSkgcmV0dXJuOwogIHJvb20ubWVtYmVycy5kZWxldGUoYy5pZCk7CiAgaWYgKGMuaG9zdCkgewogICAgLyogaG9zdCBnb25lIChvciBraWNrZWQpOiB0aGUgcm9vbSBjbG9zZXMgZm9yIGV2ZXJ5b25lICovCiAgICBmb3IgKGNvbnN0IG1lbWJlciBvZiByb29tLm1lbWJlcnMudmFsdWVzKCkpIHsKICAgICAgc2VuZChtZW1iZXIsIHsgdDogInJvb20tY2xvc2VkIiB9KTsKICAgICAgdHJ5IHsgbWVtYmVyLmNsb3NlKCk7IH0gY2F0Y2ggKGUpIHt9CiAgICB9CiAgICByb29tcy5kZWxldGUocm9vbS5jb2RlKTsKICAgIGNvbnNvbGUubG9nKCJyb29tIiwgcm9vbS5jb2RlLCAiY2xvc2VkIChob3N0IGxlZnQiICsgKGtpY2tlZCA/ICIsIGtpY2tlZCIgOiAiIikgKyAiKSIpOwogIH0gZWxzZSB7CiAgICBjb25zdCBob3N0ID0gcm9vbS5tZW1iZXJzLmdldChyb29tLmhvc3RJZCk7CiAgICBzZW5kKGhvc3QsIHsgdDogInBlZXItbGVmdCIsIGlkOiBjLmlkLCBraWNrZWQ6ICEha2lja2VkIH0pOwogICAgY29uc29sZS5sb2coInJvb20iLCByb29tLmNvZGUsIGMubmFtZSwga2lja2VkID8gImtpY2tlZCAoYW50aS1jaGVhdCkiIDogImxlZnQiKTsKICB9Cn0KCmZ1bmN0aW9uIGtpY2sod3MpIHsKICBzZW5kKHdzLCB7IHQ6ICJraWNrZWQiLCByZWFzb246ICJhbnRpY2hlYXQiIH0pOwogIHJlbW92ZUZyb21Sb29tKHdzLCB0cnVlKTsKICBzZXRUaW1lb3V0KCgpID0+IHsgdHJ5IHsgd3MuY2xvc2UoKTsgfSBjYXRjaCAoZSkge30gfSwgMzAwKTsKfQoKY29uc3Qgd3NzID0gbmV3IFdlYlNvY2tldFNlcnZlcih7IHNlcnZlciwgbWF4UGF5bG9hZDogMTYgKiAxMDI0IH0pOwp3c3Mub24oImNvbm5lY3Rpb24iLCAod3MpID0+IHsKICB3cy5fbmV0ID0geyBpZDogbmV3SWQoKSwgY29kZTogbnVsbCwgbmFtZTogIteg15TXkiIsIGNhcjogMCwgaG9zdDogZmFsc2UsCiAgICAgICAgICAgICAgc3VzcGVjdHM6IDAsIGxhc3RTbmFwOiBudWxsLCBsYXN0U25hcEF0OiAwIH07CiAgd3Mub24oIm1lc3NhZ2UiLCAocmF3KSA9PiB7CiAgICBsZXQgbTsKICAgIHRyeSB7IG0gPSBKU09OLnBhcnNlKHJhdyk7IH0gY2F0Y2ggKGUpIHsgcmV0dXJuOyB9CiAgICBpZiAoIW0gfHwgdHlwZW9mIG0udCAhPT0gInN0cmluZyIpIHJldHVybjsKICAgIGNvbnN0IGMgPSB3cy5fbmV0OwoKICAgIGlmIChtLnQgPT09ICJjcmVhdGUiIHx8IG0udCA9PT0gImpvaW4iKSB7CiAgICAgIGlmIChjLmNvZGUpIHJldHVybjsKICAgICAgY29uc3QgY29kZSA9IFN0cmluZyhtLmNvZGUgfHwgIiIpLnRvVXBwZXJDYXNlKCk7CiAgICAgIGlmICghL15bQS1aMC05XXs1fSQvLnRlc3QoY29kZSkpIHsgc2VuZCh3cywgeyB0OiAiZXJyb3IiLCByZWFzb246ICJiYWRjb2RlIiB9KTsgcmV0dXJuOyB9CiAgICAgIGMubmFtZSA9IGNsZWFuTmFtZShtLm5hbWUpOwogICAgICBjLmNhciA9IE1hdGgubWF4KDAsIE1hdGgubWluKDUsIG0uY2FyIHwgMCkpOwogICAgICBpZiAobS50ID09PSAiY3JlYXRlIikgewogICAgICAgIGlmIChyb29tcy5oYXMoY29kZSkpIHsgc2VuZCh3cywgeyB0OiAiZXJyb3IiLCByZWFzb246ICJleGlzdHMiIH0pOyByZXR1cm47IH0KICAgICAgICBjb25zdCByb29tID0geyBjb2RlLCBob3N0SWQ6IGMuaWQsIG1lbWJlcnM6IG5ldyBNYXAoW1tjLmlkLCB3c11dKSB9OwogICAgICAgIHJvb21zLnNldChjb2RlLCByb29tKTsKICAgICAgICBjLmNvZGUgPSBjb2RlOyBjLmhvc3QgPSB0cnVlOwogICAgICAgIHNlbmQod3MsIHsgdDogIndlbGNvbWUiLCBpZDogYy5pZCwgY29kZSwgaG9zdDogdHJ1ZSB9KTsKICAgICAgICBjb25zb2xlLmxvZygicm9vbSIsIGNvZGUsICJjcmVhdGVkIGJ5IiwgYy5uYW1lKTsKICAgICAgfSBlbHNlIHsKICAgICAgICBjb25zdCByb29tID0gcm9vbXMuZ2V0KGNvZGUpOwogICAgICAgIGlmICghcm9vbSkgeyBzZW5kKHdzLCB7IHQ6ICJlcnJvciIsIHJlYXNvbjogIm5vdGZvdW5kIiB9KTsgcmV0dXJuOyB9CiAgICAgICAgaWYgKHJvb20ubWVtYmVycy5zaXplID49IE1BWF9QTEFZRVJTKSB7IHNlbmQod3MsIHsgdDogImVycm9yIiwgcmVhc29uOiAiZnVsbCIgfSk7IHJldHVybjsgfQogICAgICAgIHJvb20ubWVtYmVycy5zZXQoYy5pZCwgd3MpOwogICAgICAgIGMuY29kZSA9IGNvZGU7IGMuaG9zdCA9IGZhbHNlOwogICAgICAgIHNlbmQod3MsIHsgdDogIndlbGNvbWUiLCBpZDogYy5pZCwgY29kZSwgaG9zdDogZmFsc2UgfSk7CiAgICAgICAgc2VuZChyb29tLm1lbWJlcnMuZ2V0KHJvb20uaG9zdElkKSwKICAgICAgICAgIHsgdDogInBlZXItam9pbmVkIiwgaWQ6IGMuaWQsIG5hbWU6IGMubmFtZSwgY2FyOiBjLmNhciB9KTsKICAgICAgICBjb25zb2xlLmxvZygicm9vbSIsIGNvZGUsIGMubmFtZSwgImpvaW5lZCAoIiArIHJvb20ubWVtYmVycy5zaXplICsgIiBwbGF5ZXJzKSIpOwogICAgICB9CiAgICAgIHJldHVybjsKICAgIH0KCiAgICBpZiAoIWMuY29kZSkgcmV0dXJuOwogICAgY29uc3Qgcm9vbSA9IHJvb21zLmdldChjLmNvZGUpOwogICAgaWYgKCFyb29tKSByZXR1cm47CgogICAgaWYgKG0udCA9PT0gInJlbGF5IiAmJiBtLm1zZyAmJiB0eXBlb2YgbS5tc2cudCA9PT0gInN0cmluZyIpIHsKICAgICAgY29uc3QgaW5uZXIgPSBtLm1zZzsKICAgICAgLyogYSBuZXcgcmFjZSByZXNldHMgZXZlcnlvbmUncyBhbnRpLWNoZWF0IGJhc2VsaW5lICovCiAgICAgIGlmIChpbm5lci50ID09PSAic3RhcnQiICYmIGMuaG9zdCkgewogICAgICAgIGZvciAoY29uc3QgbWVtYmVyIG9mIHJvb20ubWVtYmVycy52YWx1ZXMoKSkgewogICAgICAgICAgbWVtYmVyLl9uZXQuc3VzcGVjdHMgPSAwOwogICAgICAgICAgbWVtYmVyLl9uZXQubGFzdFNuYXAgPSBudWxsOwogICAgICAgIH0KICAgICAgfQogICAgICAvKiBhbnRpLWNoZWF0IGdhdGU6IGltcGxhdXNpYmxlIHZlaGljbGUgc3RhdGVzIG5ldmVyIHJlbGF5ICovCiAgICAgIGlmIChpbm5lci50ID09PSAicyIpIHsKICAgICAgICBjb25zdCBub3cgPSBEYXRlLm5vdygpOwogICAgICAgIGlmIChub3cgLSBjLmxhc3RTbmFwQXQgPCAxNSkgcmV0dXJuOyAvKiBzbmFwc2hvdCBmbG9vZCAqLwogICAgICAgIGMubGFzdFNuYXBBdCA9IG5vdzsKICAgICAgICBpZiAoIXZhbGlkYXRlU25hcHNob3QoYywgaW5uZXIuZCkpIHsKICAgICAgICAgIGMuc3VzcGVjdHMrKzsKICAgICAgICAgIGNvbnNvbGUubG9nKCJyb29tIiwgYy5jb2RlLCBjLm5hbWUsICJzdXNwaWNpb3VzIHZlaGljbGUgc3RhdGUiLAogICAgICAgICAgICBjLnN1c3BlY3RzICsgIi8iICsgTUFYX1NVU1BFQ1RTKTsKICAgICAgICAgIGlmIChjLnN1c3BlY3RzID49IE1BWF9TVVNQRUNUUykga2ljayh3cyk7CiAgICAgICAgICByZXR1cm47CiAgICAgICAgfQogICAgICB9CiAgICAgIGNvbnN0IG91dCA9IHsgdDogInJlbGF5IiwgZnJvbTogYy5pZCwgbXNnOiBpbm5lciB9OwogICAgICBpZiAobS50byA9PT0gImFsbCIpIHsKICAgICAgICBmb3IgKGNvbnN0IFtpZCwgbWVtYmVyXSBvZiByb29tLm1lbWJlcnMpIHsKICAgICAgICAgIGlmIChpZCAhPT0gYy5pZCAmJiBpZCAhPT0gbS5leGNlcHQpIHNlbmQobWVtYmVyLCBvdXQpOwogICAgICAgIH0KICAgICAgfSBlbHNlIGlmIChtLnRvID09PSAiaG9zdCIpIHsKICAgICAgICBpZiAoIWMuaG9zdCkgc2VuZChyb29tLm1lbWJlcnMuZ2V0KHJvb20uaG9zdElkKSwgb3V0KTsKICAgICAgfSBlbHNlIGlmICh0eXBlb2YgbS50byA9PT0gInN0cmluZyIgJiYgcm9vbS5tZW1iZXJzLmhhcyhtLnRvKSkgewogICAgICAgIHNlbmQocm9vbS5tZW1iZXJzLmdldChtLnRvKSwgb3V0KTsKICAgICAgfQogICAgfQogIH0pOwogIHdzLm9uKCJjbG9zZSIsICgpID0+IHJlbW92ZUZyb21Sb29tKHdzLCBmYWxzZSkpOwogIHdzLm9uKCJlcnJvciIsICgpID0+IHJlbW92ZUZyb21Sb29tKHdzLCBmYWxzZSkpOwp9KTsKCnNlcnZlci5saXN0ZW4oUE9SVCwgKCkgPT4gewogIGNvbnNvbGUubG9nKCLXnteo15XXpSDXqden15nXoteUIG9ubGluZSBzZXJ2ZXIgbGlzdGVuaW5nIG9uIHBvcnQiLCBQT1JUKTsKfSk7Cg== is the newer full protocol. */
+  function netLegacyEncodeMap() {
+    return net.mapIdx + (net.fillBots ? 0 : 100);
+  }
+  function netLegacySend(msg) {
+    if (msg.t === "s" && msg.d) {
+      netWsSend({ type: "state", state: {
+        x: msg.d.x, y: msg.d.y, z: msg.d.z,
+        heading: msg.d.h, speed: msg.d.sp,
+        total: msg.d.total, lat: msg.d.lat, br: msg.d.br, bo: msg.d.bo
+      } });
+    } else if (msg.t === "finish") {
+      netWsSend({ type: "finish", time: msg.time });
+    }
+    /* roster/start travel through netBroadcastRoster/hostStartRace;
+       chat, ping, car, name, leftrace have no legacy channel */
+  }
   function netSendToId(id, msg) {
+    if (net.legacy) return;
     if (net.viaServer) { netWsSend({ t: "relay", to: id, msg: msg }); return; }
     netSendConn(net.isHost ? net.conns[id] : net.hostConn, msg);
   }
   function netBroadcast(msg, exceptId) {
+    if (net.legacy) { netLegacySend(msg); return; }
     if (net.viaServer) {
       netWsSend({ t: "relay", to: "all", except: exceptId || null, msg: msg });
       return;
@@ -6876,6 +6900,7 @@ function updateCamera(dt) {
   }
   /* guest -> host, host -> everyone */
   function netSend(msg) {
+    if (net.legacy) { netLegacySend(msg); return; }
     if (net.isHost) netBroadcast(msg);
     else if (net.viaServer) netWsSend({ t: "relay", to: "host", msg: msg });
     else netSendConn(net.hostConn, msg);
@@ -6889,6 +6914,13 @@ function updateCamera(dt) {
   }
   function netBroadcastRoster() {
     if (!net.isHost) return;
+    if (net.legacy) {
+      /* the legacy server owns the roster; the host only picks the
+         map (fill-bots rides along encoded in the map id) */
+      netWsSend({ type: "map", mapId: netLegacyEncodeMap() });
+      netRender();
+      return;
+    }
     netBroadcast({ t: "roster", roster: net.roster, map: net.mapIdx, fill: net.fillBots });
     netRender();
   }
@@ -6911,6 +6943,8 @@ function updateCamera(dt) {
   }
   function netCleanupPeer() {
     clearTimeout(net.joinTimer);
+    clearTimeout(net.wakeTimer);
+    net.legacy = false;
     if (net.ws) {
       var ws = net.ws;
       net.ws = null;
@@ -7322,6 +7356,14 @@ function updateCamera(dt) {
       beep(220, 0.15, 0.08, "square");
       return;
     }
+    if (net.legacy) {
+      /* the legacy server starts everyone itself and echoes the
+         start (with the grid) back to the host too */
+      netWsSend({ type: "map", mapId: netLegacyEncodeMap() });
+      netWsSend({ type: "start" });
+      netStatus("מתחיל את המרוץ לכולם…");
+      return;
+    }
     var slots = {};
     net.roster.forEach(function (p, i) { slots[p.id] = i; }); /* friends on the front rows */
     var msg = { t: "start", map: net.mapIdx, fill: net.fillBots, slots: slots,
@@ -7421,7 +7463,7 @@ function updateCamera(dt) {
         " שניות על " + trackExits + " יציאות מהמסלול (3 אזהרות ראשונות בחינם)";
     }
     renderNetResults();
-    document.getElementById("againBtn").textContent = "חזרה לחדר";
+    document.getElementById("againBtn").textContent = net.legacy ? "חדר חדש" : "חזרה לחדר";
     document.getElementById("menuBtn").textContent = "צא מהחדר";
     el.statTime.textContent = fmtTime(raceTime);
     el.statBestLap.textContent = fmtTime(bestLap);
@@ -7430,6 +7472,26 @@ function updateCamera(dt) {
     fanfare();
   }
   function backToRoom() {
+    if (net.legacy) {
+      /* one race per room on the legacy server: close it cleanly
+         and let the host open a fresh room with a new code */
+      var wasHost = net.isHost;
+      netLeaveRoom();
+      clearRemotes();
+      restoreOfflineGrid();
+      state = "menu";
+      el.finishOverlay.hidden = true;
+      el.pauseOverlay.hidden = true;
+      el.menuOverlay.hidden = false;
+      resetRace();
+      updateLobby();
+      setTab("online");
+      netStatus(wasHost
+        ? "המרוץ נגמר והחדר נסגר. בשרת הזה כל חדר הוא למרוץ אחד — לחץ «צור חדר» ושלח לחברים את הקוד החדש."
+        : "המרוץ נגמר והחדר נסגר. בשרת הזה כל חדר הוא למרוץ אחד — חכה שהמארח יפתח חדר חדש וישלח קוד חדש.");
+      netRender();
+      return;
+    }
     net.phase = "lobby";
     clearRemotes();
     restoreOfflineGrid();
@@ -7530,7 +7592,8 @@ function updateCamera(dt) {
     });
   }
 
-  /* ---- optional own server (data:application/javascript;base64,LyogPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09CiAgINee16jXldelINep16fXmdei15Qg4oCUINep16jXqiDXkNeV16DXnNeZ15nXnyAo15DXldek16bXmdeV16DXnNeZKQogICAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KICAg15TXntep15fXpyDXoteV15HXkyDXktedINeR15zXmSDXqdeo16osINeR15fXmdeR15XXqCDXmdep15nXqCDXkdeZ158g15TXnteb16nXmdeo15nXnS4g15TXqdeo16og15TXlteUCiAgINeU15XXkCDXnNee15kg16nXqNeV16bXlCDXnNeU16LXnNeV16og16nXqNeqINee16nXnNeVOiDXlNeV15Ag157XkteZ16kg15DXqiDXlNee16nXl9enINei16bXnteVLAogICDXnteX15HXqCDXkdeZ158g15TXl9eR16jXmdedINeR15fXk9eo15nXnSDXotedINen15XXkywg157XoteR15nXqCDXkNeqINee16bXkdeZINeU16jXm9eR15nXnSwKICAg15XXnteo15nXpSDXkNeg15jXmda+16Yn15nXmCDigJQg157XpteRINeo15vXkSDXotedINee15TXmdeo15XXqiDXnNeQINeU15LXmdeV16DXmdeqINeQ15Ug16fXpNeZ16bXqgogICDXnteZ16fXldedINeg15PXl9eULCDXldeQ15fXqNeZIDEwINeX16nXk9eV16og15TXqdeX16fXnyDXnteg15XXqtenINee15TXl9eT16guCgogICDXlNei15zXkNeUOiDXqdeZ150g15DXqiBzZXJ2ZXIuanMg15XWvnBhY2thZ2UuanNvbiDXkdeq15nXp9eZ15nXlCDXlNeo15DXqdeZ16og16nXnAogICDXlNek16jXldeZ16fXmCwg15zXmdeTIGluZGV4Lmh0bWwg15XXqteZ16fXmdeZ16ogYXNzZXRzLCDXldeU16LXnNeUINec1r5SZW5kZXIg15DXlQogICBSYWlsd2F5ICjXpNen15XXk9eqINeU16rXl9ec15Q6IG5wbSBzdGFydCkuINeQ15fXqCDXm9eaINeU15vXoNehINeQ16og15vXqteV15HXqgogICDXlNep16jXqiDXkdep15PXlCDCq9eb16rXldeR16og16nXqNeqINee16nXnNeawrsg15HXnNep15XXoNeZ16og15TXkNeV16DXnNeZ15nXnyDXkdee16nXl9enIOKAlAogICDXldeb15wg15TXl9eR16jXmdedINee15vXoNeZ16HXmdedINeQ16og15DXldeq15Qg15vXqteV15HXqiDXldeQ16og16fXldeTINeU15fXk9eoLgogICA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0gKi8KInVzZSBzdHJpY3QiOwpjb25zdCBodHRwID0gcmVxdWlyZSgiaHR0cCIpOwpjb25zdCBmcyA9IHJlcXVpcmUoImZzIik7CmNvbnN0IHBhdGggPSByZXF1aXJlKCJwYXRoIik7CmNvbnN0IHsgV2ViU29ja2V0U2VydmVyIH0gPSByZXF1aXJlKCJ3cyIpOwoKY29uc3QgUE9SVCA9IHByb2Nlc3MuZW52LlBPUlQgfHwgMzAwMDsKY29uc3QgTUFYX1BMQVlFUlMgPSA4OyAgICAgICAgICAvKiDXl9eR16jXmdedINeR15fXk9eoOyDXkdeV15jXmdedINee157XnNeQ15nXnSDXkNeqINeU15LXqNeZ15Mg15zWvjIwICovCmNvbnN0IE1BWF9TVVNQRUNUUyA9IDEwOyAgICAgICAgLyog15fXqdeT15XXqiDXkNeg15jXmda+16Yn15nXmCDXnNek16DXmSDXoNeZ16rXldenICovCmNvbnN0IE1BWF9TUEVFRCA9IDk1OyAgICAgICAgICAgLyog154v16kg4oCUINee16LXnCDXlNee15TXmdeo15XXqiDXlNee16fXodeZ157XnNeZ16og15TXkNek16nXqNeZ16og15HXntep15fXpyAqLwpjb25zdCBNQVhfSlVNUF9SQVRFID0gODg7ICAgICAgIC8qINeeL9epIOKAlCDXp9em15Eg16rXoNeV16LXlCDXnten16HXmdee15zXmSDXlNeS15nXldeg15kg15HXmdefINee16bXkdeZ150gKi8KCi8qIC0tLS0tLS0tLS0gc3RhdGljIGhvc3Rpbmc6IHRoZSBnYW1lIGl0c2VsZiAtLS0tLS0tLS0tICovCmNvbnN0IFJPT1QgPSBmcy5leGlzdHNTeW5jKHBhdGguam9pbihfX2Rpcm5hbWUsICJpbmRleC5odG1sIikpCiAgPyBfX2Rpcm5hbWUKICA6IHBhdGguam9pbihfX2Rpcm5hbWUsICIuLiIpOwpjb25zdCBNSU1FID0gewogICIuaHRtbCI6ICJ0ZXh0L2h0bWw7IGNoYXJzZXQ9dXRmLTgiLAogICIuanMiOiAidGV4dC9qYXZhc2NyaXB0OyBjaGFyc2V0PXV0Zi04IiwKICAiLmNzcyI6ICJ0ZXh0L2NzczsgY2hhcnNldD11dGYtOCIsCiAgIi5wbmciOiAiaW1hZ2UvcG5nIiwgIi5qcGciOiAiaW1hZ2UvanBlZyIsICIud2VicCI6ICJpbWFnZS93ZWJwIiwKICAiLnN2ZyI6ICJpbWFnZS9zdmcreG1sIiwgIi5pY28iOiAiaW1hZ2UveC1pY29uIgp9Owpjb25zdCBzZXJ2ZXIgPSBodHRwLmNyZWF0ZVNlcnZlcigocmVxLCByZXMpID0+IHsKICBjb25zdCB1cmwgPSBkZWNvZGVVUklDb21wb25lbnQoKHJlcS51cmwgfHwgIi8iKS5zcGxpdCgiPyIpWzBdKTsKICBjb25zdCByZWwgPSB1cmwgPT09ICIvIiA/ICJpbmRleC5odG1sIiA6IHVybC5yZXBsYWNlKC9eXC8rLywgIiIpOwogIGNvbnN0IGZpbGUgPSBwYXRoLmpvaW4oUk9PVCwgcmVsKTsKICBpZiAoIWZpbGUuc3RhcnRzV2l0aChST09UKSB8fCAhKHJlbCA9PT0gImluZGV4Lmh0bWwiIHx8IHJlbC5zdGFydHNXaXRoKCJhc3NldHMvIikpKSB7CiAgICByZXMud3JpdGVIZWFkKDQwNCk7IHJlcy5lbmQoIm5vdCBmb3VuZCIpOyByZXR1cm47CiAgfQogIGZzLnJlYWRGaWxlKGZpbGUsIChlcnIsIGRhdGEpID0+IHsKICAgIGlmIChlcnIpIHsgcmVzLndyaXRlSGVhZCg0MDQpOyByZXMuZW5kKCJub3QgZm91bmQiKTsgcmV0dXJuOyB9CiAgICByZXMud3JpdGVIZWFkKDIwMCwgeyAiQ29udGVudC1UeXBlIjogTUlNRVtwYXRoLmV4dG5hbWUoZmlsZSldIHx8ICJhcHBsaWNhdGlvbi9vY3RldC1zdHJlYW0iIH0pOwogICAgcmVzLmVuZChkYXRhKTsKICB9KTsKfSk7CgovKiAtLS0tLS0tLS0tIHJvb21zICsgcmVsYXkgKyBhbnRpLWNoZWF0IC0tLS0tLS0tLS0gKi8KY29uc3Qgcm9vbXMgPSBuZXcgTWFwKCk7IC8qIGNvZGUgLT4geyBob3N0SWQsIG1lbWJlcnM6IE1hcDxpZCwgd3M+IH0gKi8KCmZ1bmN0aW9uIGNsZWFuTmFtZShzKSB7CiAgcyA9IFN0cmluZyhzIHx8ICIiKS5yZXBsYWNlKC9bPD4mIiddL2csICIiKS50cmltKCkuc2xpY2UoMCwgMTQpOwogIHJldHVybiBzIHx8ICLXoNeU15IiOwp9CmZ1bmN0aW9uIHNlbmQod3MsIG9iaikgewogIGlmICh3cyAmJiB3cy5yZWFkeVN0YXRlID09PSB3cy5PUEVOKSB7CiAgICB0cnkgeyB3cy5zZW5kKEpTT04uc3RyaW5naWZ5KG9iaikpOyB9IGNhdGNoIChlKSB7IC8qIHNvY2tldCBkeWluZyAqLyB9CiAgfQp9CmZ1bmN0aW9uIG5ld0lkKCkgewogIHJldHVybiBNYXRoLnJhbmRvbSgpLnRvU3RyaW5nKDM2KS5zbGljZSgyLCA4KSArIE1hdGgucmFuZG9tKCkudG9TdHJpbmcoMzYpLnNsaWNlKDIsIDgpOwp9CgovKiBBbnRpLWNoZWF0OiBhIHZlaGljbGUgc3RhdGUgaXMgcGxhdXNpYmxlIG9ubHkgaWYgaXRzIHNwZWVkIGlzCiAgIHdpdGhpbiB3aGF0IHRoZSBmYXN0ZXN0IGNhciBjYW4gZG8sIGl0IHN0YXlzIG5lYXIgdGhlIHRyYWNrLCBhbmQKICAgaXQgZGlkIG5vdCB0ZWxlcG9ydCDigJQgcG9zaXRpb24gYW5kIHJhY2UgcHJvZ3Jlc3MgbWF5IG5vdCBqdW1wCiAgIGZ1cnRoZXIgdGhhbiB0b3Agc3BlZWQgYWxsb3dzIGZvciB0aGUgdGltZSBzaW5jZSB0aGUgbGFzdAogICBhY2NlcHRlZCBzdGF0ZS4gKEEgcmVzcGF3biBtb3ZlcyB0aGUgY2FyIHNpZGV3YXlzIGJhY2sgdG8gdGhlCiAgIHRyYWNrIHdpdGhvdXQgZ2FpbmluZyBwcm9ncmVzcywgc28gaXQgbmVlZHMgQk9USCBqdW1wcyB0byBjb3VudAogICBhcyBhIHRlbGVwb3J0LikgUmVqZWN0ZWQgc3RhdGVzIGFyZSBkcm9wcGVkLCBuZXZlciByZWxheWVkLiAqLwpmdW5jdGlvbiB2YWxpZGF0ZVNuYXBzaG90KGNsaWVudCwgZCkgewogIGlmICghZCB8fCB0eXBlb2YgZCAhPT0gIm9iamVjdCIpIHJldHVybiBmYWxzZTsKICBjb25zdCBudW1zID0gW2QueCwgZC55LCBkLnosIGQuaCwgZC50b3RhbCwgZC5sYXQsIGQuc3BdOwogIGZvciAoY29uc3QgbiBvZiBudW1zKSBpZiAoIU51bWJlci5pc0Zpbml0ZSgrbikpIHJldHVybiBmYWxzZTsKICBpZiAoTWF0aC5hYnMoK2Quc3ApID4gTUFYX1NQRUVEKSByZXR1cm4gZmFsc2U7CiAgaWYgKE1hdGguYWJzKCtkLmxhdCkgPiAxOCkgcmV0dXJuIGZhbHNlOwogIGNvbnN0IG5vdyA9IERhdGUubm93KCk7CiAgY29uc3QgbGFzdCA9IGNsaWVudC5sYXN0U25hcDsKICBpZiAoIWxhc3QgfHwgbm93IC0gbGFzdC5hdCA+IDIwMDApIHsKICAgIGNsaWVudC5sYXN0U25hcCA9IHsgYXQ6IG5vdywgeDogK2QueCwgejogK2QueiwgdG90YWw6ICtkLnRvdGFsIH07CiAgICByZXR1cm4gdHJ1ZTsKICB9CiAgY29uc3QgZHQgPSBNYXRoLm1heCgwLjAzLCAobm93IC0gbGFzdC5hdCkgLyAxMDAwKTsKICBjb25zdCBwb3NKdW1wID0gTWF0aC5oeXBvdCgrZC54IC0gbGFzdC54LCArZC56IC0gbGFzdC56KTsKICBjb25zdCB0b3RhbEp1bXAgPSArZC50b3RhbCAtIGxhc3QudG90YWw7CiAgY29uc3QgYWxsb3dhbmNlID0gTUFYX0pVTVBfUkFURSAqIGR0ICsgMTA7CiAgaWYgKHBvc0p1bXAgPiBhbGxvd2FuY2UgJiYgdG90YWxKdW1wID4gYWxsb3dhbmNlKSByZXR1cm4gZmFsc2U7IC8qIHRlbGVwb3J0IGFoZWFkICovCiAgaWYgKHRvdGFsSnVtcCA8IC0oTUFYX0pVTVBfUkFURSAqIGR0ICsgMTUpKSByZXR1cm4gZmFsc2U7ICAgICAgIC8qIHRlbGVwb3J0IGJhY2sgLyBsYXAgc2tpcCAqLwogIGNsaWVudC5sYXN0U25hcCA9IHsgYXQ6IG5vdywgeDogK2QueCwgejogK2QueiwgdG90YWw6ICtkLnRvdGFsIH07CiAgcmV0dXJuIHRydWU7Cn0KCmZ1bmN0aW9uIHJlbW92ZUZyb21Sb29tKHdzLCBraWNrZWQpIHsKICBjb25zdCBjID0gd3MuX25ldDsKICBpZiAoIWMgfHwgIWMuY29kZSkgcmV0dXJuOwogIGNvbnN0IHJvb20gPSByb29tcy5nZXQoYy5jb2RlKTsKICBjLmNvZGUgPSBudWxsOwogIGlmICghcm9vbSkgcmV0dXJuOwogIHJvb20ubWVtYmVycy5kZWxldGUoYy5pZCk7CiAgaWYgKGMuaG9zdCkgewogICAgLyogaG9zdCBnb25lIChvciBraWNrZWQpOiB0aGUgcm9vbSBjbG9zZXMgZm9yIGV2ZXJ5b25lICovCiAgICBmb3IgKGNvbnN0IG1lbWJlciBvZiByb29tLm1lbWJlcnMudmFsdWVzKCkpIHsKICAgICAgc2VuZChtZW1iZXIsIHsgdDogInJvb20tY2xvc2VkIiB9KTsKICAgICAgdHJ5IHsgbWVtYmVyLmNsb3NlKCk7IH0gY2F0Y2ggKGUpIHt9CiAgICB9CiAgICByb29tcy5kZWxldGUocm9vbS5jb2RlKTsKICAgIGNvbnNvbGUubG9nKCJyb29tIiwgcm9vbS5jb2RlLCAiY2xvc2VkIChob3N0IGxlZnQiICsgKGtpY2tlZCA/ICIsIGtpY2tlZCIgOiAiIikgKyAiKSIpOwogIH0gZWxzZSB7CiAgICBjb25zdCBob3N0ID0gcm9vbS5tZW1iZXJzLmdldChyb29tLmhvc3RJZCk7CiAgICBzZW5kKGhvc3QsIHsgdDogInBlZXItbGVmdCIsIGlkOiBjLmlkLCBraWNrZWQ6ICEha2lja2VkIH0pOwogICAgY29uc29sZS5sb2coInJvb20iLCByb29tLmNvZGUsIGMubmFtZSwga2lja2VkID8gImtpY2tlZCAoYW50aS1jaGVhdCkiIDogImxlZnQiKTsKICB9Cn0KCmZ1bmN0aW9uIGtpY2sod3MpIHsKICBzZW5kKHdzLCB7IHQ6ICJraWNrZWQiLCByZWFzb246ICJhbnRpY2hlYXQiIH0pOwogIHJlbW92ZUZyb21Sb29tKHdzLCB0cnVlKTsKICBzZXRUaW1lb3V0KCgpID0+IHsgdHJ5IHsgd3MuY2xvc2UoKTsgfSBjYXRjaCAoZSkge30gfSwgMzAwKTsKfQoKY29uc3Qgd3NzID0gbmV3IFdlYlNvY2tldFNlcnZlcih7IHNlcnZlciwgbWF4UGF5bG9hZDogMTYgKiAxMDI0IH0pOwp3c3Mub24oImNvbm5lY3Rpb24iLCAod3MpID0+IHsKICB3cy5fbmV0ID0geyBpZDogbmV3SWQoKSwgY29kZTogbnVsbCwgbmFtZTogIteg15TXkiIsIGNhcjogMCwgaG9zdDogZmFsc2UsCiAgICAgICAgICAgICAgc3VzcGVjdHM6IDAsIGxhc3RTbmFwOiBudWxsLCBsYXN0U25hcEF0OiAwIH07CiAgd3Mub24oIm1lc3NhZ2UiLCAocmF3KSA9PiB7CiAgICBsZXQgbTsKICAgIHRyeSB7IG0gPSBKU09OLnBhcnNlKHJhdyk7IH0gY2F0Y2ggKGUpIHsgcmV0dXJuOyB9CiAgICBpZiAoIW0gfHwgdHlwZW9mIG0udCAhPT0gInN0cmluZyIpIHJldHVybjsKICAgIGNvbnN0IGMgPSB3cy5fbmV0OwoKICAgIGlmIChtLnQgPT09ICJjcmVhdGUiIHx8IG0udCA9PT0gImpvaW4iKSB7CiAgICAgIGlmIChjLmNvZGUpIHJldHVybjsKICAgICAgY29uc3QgY29kZSA9IFN0cmluZyhtLmNvZGUgfHwgIiIpLnRvVXBwZXJDYXNlKCk7CiAgICAgIGlmICghL15bQS1aMC05XXs1fSQvLnRlc3QoY29kZSkpIHsgc2VuZCh3cywgeyB0OiAiZXJyb3IiLCByZWFzb246ICJiYWRjb2RlIiB9KTsgcmV0dXJuOyB9CiAgICAgIGMubmFtZSA9IGNsZWFuTmFtZShtLm5hbWUpOwogICAgICBjLmNhciA9IE1hdGgubWF4KDAsIE1hdGgubWluKDUsIG0uY2FyIHwgMCkpOwogICAgICBpZiAobS50ID09PSAiY3JlYXRlIikgewogICAgICAgIGlmIChyb29tcy5oYXMoY29kZSkpIHsgc2VuZCh3cywgeyB0OiAiZXJyb3IiLCByZWFzb246ICJleGlzdHMiIH0pOyByZXR1cm47IH0KICAgICAgICBjb25zdCByb29tID0geyBjb2RlLCBob3N0SWQ6IGMuaWQsIG1lbWJlcnM6IG5ldyBNYXAoW1tjLmlkLCB3c11dKSB9OwogICAgICAgIHJvb21zLnNldChjb2RlLCByb29tKTsKICAgICAgICBjLmNvZGUgPSBjb2RlOyBjLmhvc3QgPSB0cnVlOwogICAgICAgIHNlbmQod3MsIHsgdDogIndlbGNvbWUiLCBpZDogYy5pZCwgY29kZSwgaG9zdDogdHJ1ZSB9KTsKICAgICAgICBjb25zb2xlLmxvZygicm9vbSIsIGNvZGUsICJjcmVhdGVkIGJ5IiwgYy5uYW1lKTsKICAgICAgfSBlbHNlIHsKICAgICAgICBjb25zdCByb29tID0gcm9vbXMuZ2V0KGNvZGUpOwogICAgICAgIGlmICghcm9vbSkgeyBzZW5kKHdzLCB7IHQ6ICJlcnJvciIsIHJlYXNvbjogIm5vdGZvdW5kIiB9KTsgcmV0dXJuOyB9CiAgICAgICAgaWYgKHJvb20ubWVtYmVycy5zaXplID49IE1BWF9QTEFZRVJTKSB7IHNlbmQod3MsIHsgdDogImVycm9yIiwgcmVhc29uOiAiZnVsbCIgfSk7IHJldHVybjsgfQogICAgICAgIHJvb20ubWVtYmVycy5zZXQoYy5pZCwgd3MpOwogICAgICAgIGMuY29kZSA9IGNvZGU7IGMuaG9zdCA9IGZhbHNlOwogICAgICAgIHNlbmQod3MsIHsgdDogIndlbGNvbWUiLCBpZDogYy5pZCwgY29kZSwgaG9zdDogZmFsc2UgfSk7CiAgICAgICAgc2VuZChyb29tLm1lbWJlcnMuZ2V0KHJvb20uaG9zdElkKSwKICAgICAgICAgIHsgdDogInBlZXItam9pbmVkIiwgaWQ6IGMuaWQsIG5hbWU6IGMubmFtZSwgY2FyOiBjLmNhciB9KTsKICAgICAgICBjb25zb2xlLmxvZygicm9vbSIsIGNvZGUsIGMubmFtZSwgImpvaW5lZCAoIiArIHJvb20ubWVtYmVycy5zaXplICsgIiBwbGF5ZXJzKSIpOwogICAgICB9CiAgICAgIHJldHVybjsKICAgIH0KCiAgICBpZiAoIWMuY29kZSkgcmV0dXJuOwogICAgY29uc3Qgcm9vbSA9IHJvb21zLmdldChjLmNvZGUpOwogICAgaWYgKCFyb29tKSByZXR1cm47CgogICAgaWYgKG0udCA9PT0gInJlbGF5IiAmJiBtLm1zZyAmJiB0eXBlb2YgbS5tc2cudCA9PT0gInN0cmluZyIpIHsKICAgICAgY29uc3QgaW5uZXIgPSBtLm1zZzsKICAgICAgLyogYSBuZXcgcmFjZSByZXNldHMgZXZlcnlvbmUncyBhbnRpLWNoZWF0IGJhc2VsaW5lICovCiAgICAgIGlmIChpbm5lci50ID09PSAic3RhcnQiICYmIGMuaG9zdCkgewogICAgICAgIGZvciAoY29uc3QgbWVtYmVyIG9mIHJvb20ubWVtYmVycy52YWx1ZXMoKSkgewogICAgICAgICAgbWVtYmVyLl9uZXQuc3VzcGVjdHMgPSAwOwogICAgICAgICAgbWVtYmVyLl9uZXQubGFzdFNuYXAgPSBudWxsOwogICAgICAgIH0KICAgICAgfQogICAgICAvKiBhbnRpLWNoZWF0IGdhdGU6IGltcGxhdXNpYmxlIHZlaGljbGUgc3RhdGVzIG5ldmVyIHJlbGF5ICovCiAgICAgIGlmIChpbm5lci50ID09PSAicyIpIHsKICAgICAgICBjb25zdCBub3cgPSBEYXRlLm5vdygpOwogICAgICAgIGlmIChub3cgLSBjLmxhc3RTbmFwQXQgPCAxNSkgcmV0dXJuOyAvKiBzbmFwc2hvdCBmbG9vZCAqLwogICAgICAgIGMubGFzdFNuYXBBdCA9IG5vdzsKICAgICAgICBpZiAoIXZhbGlkYXRlU25hcHNob3QoYywgaW5uZXIuZCkpIHsKICAgICAgICAgIGMuc3VzcGVjdHMrKzsKICAgICAgICAgIGNvbnNvbGUubG9nKCJyb29tIiwgYy5jb2RlLCBjLm5hbWUsICJzdXNwaWNpb3VzIHZlaGljbGUgc3RhdGUiLAogICAgICAgICAgICBjLnN1c3BlY3RzICsgIi8iICsgTUFYX1NVU1BFQ1RTKTsKICAgICAgICAgIGlmIChjLnN1c3BlY3RzID49IE1BWF9TVVNQRUNUUykga2ljayh3cyk7CiAgICAgICAgICByZXR1cm47CiAgICAgICAgfQogICAgICB9CiAgICAgIGNvbnN0IG91dCA9IHsgdDogInJlbGF5IiwgZnJvbTogYy5pZCwgbXNnOiBpbm5lciB9OwogICAgICBpZiAobS50byA9PT0gImFsbCIpIHsKICAgICAgICBmb3IgKGNvbnN0IFtpZCwgbWVtYmVyXSBvZiByb29tLm1lbWJlcnMpIHsKICAgICAgICAgIGlmIChpZCAhPT0gYy5pZCAmJiBpZCAhPT0gbS5leGNlcHQpIHNlbmQobWVtYmVyLCBvdXQpOwogICAgICAgIH0KICAgICAgfSBlbHNlIGlmIChtLnRvID09PSAiaG9zdCIpIHsKICAgICAgICBpZiAoIWMuaG9zdCkgc2VuZChyb29tLm1lbWJlcnMuZ2V0KHJvb20uaG9zdElkKSwgb3V0KTsKICAgICAgfSBlbHNlIGlmICh0eXBlb2YgbS50byA9PT0gInN0cmluZyIgJiYgcm9vbS5tZW1iZXJzLmhhcyhtLnRvKSkgewogICAgICAgIHNlbmQocm9vbS5tZW1iZXJzLmdldChtLnRvKSwgb3V0KTsKICAgICAgfQogICAgfQogIH0pOwogIHdzLm9uKCJjbG9zZSIsICgpID0+IHJlbW92ZUZyb21Sb29tKHdzLCBmYWxzZSkpOwogIHdzLm9uKCJlcnJvciIsICgpID0+IHJlbW92ZUZyb21Sb29tKHdzLCBmYWxzZSkpOwp9KTsKCnNlcnZlci5saXN0ZW4oUE9SVCwgKCkgPT4gewogIGNvbnNvbGUubG9nKCLXnteo15XXpSDXqden15nXoteUIG9ubGluZSBzZXJ2ZXIgbGlzdGVuaW5nIG9uIHBvcnQiLCBQT1JUKTsKfSk7Cg==) ---- */
+  /* ---- own server (assets/server.js; the older uploaded server
+     is detected and translated by netLegacyMsg/netLegacySend) ---- */
   function netServerUrl() {
     var raw = String(netEl.netServer.value || "").trim();
     if (!raw) return "";
@@ -7556,7 +7619,14 @@ function updateCamera(dt) {
     }
     net.ws = ws;
     ws.onopen = function () {
+      /* ask in both protocols: each server version ignores the
+         message it does not understand, and its first reply tells
+         us which one it speaks (welcome = new, created/joined =
+         legacy). The legacy server generates the room code itself
+         and treats car 0 as "unset", hence car + 1. */
       netWsSend({ t: mode, code: code, name: net.name, car: profile.equipped });
+      netWsSend({ type: mode, code: code, name: net.name,
+        car: profile.equipped + 1, mapId: netLegacyEncodeMap() });
     };
     ws.onmessage = function (ev) {
       var m;
@@ -7572,17 +7642,27 @@ function updateCamera(dt) {
         : "החיבור לשרת נסגר.");
     };
     ws.onerror = function () { /* onclose follows */ };
+    /* a free Render server sleeps when idle and can take up to a
+       minute to wake — wait for it instead of giving up early */
     clearTimeout(net.joinTimer);
+    clearTimeout(net.wakeTimer);
+    net.wakeTimer = setTimeout(function () {
+      if (net.phase !== "connecting") return;
+      netStatus("מחכה לשרת… אם הוא ישן, ההתעוררות לוקחת עד דקה. לא לסגור, זה מתחבר לבד.");
+    }, 9000);
     net.joinTimer = setTimeout(function () {
       if (net.phase !== "connecting") return;
-      netForceExit("השרת לא עונה. בדוק את הכתובת ושהשרת פועל.");
-    }, 12000);
+      netForceExit("השרת לא עונה. בדוק את הכתובת ושהשרת פועל ב־Render, ונסה שוב.");
+    }, 75000);
     return true;
   }
   function netServerMsg(m) {
-    if (!m || typeof m.t !== "string") return;
+    if (!m) return;
+    if (typeof m.type === "string") { netLegacyMsg(m); return; }
+    if (typeof m.t !== "string") return;
     if (m.t === "welcome") {
       clearTimeout(net.joinTimer);
+      clearTimeout(net.wakeTimer);
       net.myId = m.id;
       net.code = m.code;
       if (net.isHost) {
@@ -7602,6 +7682,7 @@ function updateCamera(dt) {
     }
     if (m.t === "error") {
       clearTimeout(net.joinTimer);
+      clearTimeout(net.wakeTimer);
       if (m.reason === "exists" && net.isHost && net.retries < 6) {
         net.retries++;
         netCleanupPeer();
@@ -7658,6 +7739,116 @@ function updateCamera(dt) {
     }
     if (m.t === "relay") netHandle(m.from, m.msg, null);
   }
+  /* legacy server protocol ({type:...}) — see netLegacySend */
+  function netLegacyMsg(m) {
+    if (m.type === "created" || m.type === "joined") {
+      clearTimeout(net.joinTimer);
+      clearTimeout(net.wakeTimer);
+      net.legacy = true;
+      net.myId = m.id;
+      net.code = String(m.code || net.code);
+      net.isHost = m.type === "created";
+      net.sentCar = profile.equipped;
+      if (net.isHost) {
+        net.phase = "lobby";
+        net.roster = [{ id: m.id, name: net.name, car: profile.equipped, host: true }];
+        netStatus("החדר פתוח בשרת. שלח לחברים את הקוד " + net.code +
+          " — הם רק מכניסים את הקוד, הכתובת כבר מלאה אצלם.");
+        netChatLine("", "פתחת חדר בשרת. מחכים לחברים…", true);
+        beep(880, 0.12, 0.08, "triangle");
+        netRender();
+      } else {
+        netStatus("מחובר לשרת, נכנס לחדר " + net.code + "…");
+      }
+      return;
+    }
+    /* a join rejection is the legacy server's first reply, before
+       net.legacy is set — handle it ahead of the guard below */
+    if (m.type === "error") {
+      clearTimeout(net.joinTimer);
+      clearTimeout(net.wakeTimer);
+      netCleanupPeer();
+      net.phase = "off";
+      net.viaServer = false;
+      netStatus(m.message ? String(m.message) + ". בדוק את הקוד ונסה שוב."
+        : "השרת דחה את החיבור.", true);
+      netRender();
+      return;
+    }
+    if (!net.legacy) return;
+    if (m.type === "lobby") {
+      if (net.phase === "racing" || net.phase === "finished") return;
+      var players = Array.isArray(m.players) ? m.players : [];
+      var prevIds = {};
+      net.roster.forEach(function (p) { prevIds[p.id] = p; });
+      var wasConnecting = net.phase === "connecting";
+      var wasHost = net.isHost;
+      net.roster = players.map(function (p) {
+        return { id: p.id, name: netCleanName(p.name),
+          car: clamp((p.car | 0) - 1, 0, CARS.length - 1), host: p.id === m.hostId };
+      });
+      var mapId = m.mapId | 0;
+      net.fillBots = mapId < 100;
+      net.mapIdx = clamp(mapId % 100, 0, MAPS.length - 1);
+      net.isHost = m.hostId === net.myId;
+      if (wasConnecting) {
+        net.phase = "lobby";
+        netStatus("אתה בחדר " + net.code + ". המארח בוחר מפה ומתחיל כשכולם מוכנים.");
+        netChatLine("", "נכנסת לחדר", true);
+        beep(880, 0.12, 0.08, "triangle");
+      } else if (net.phase === "lobby") {
+        net.roster.forEach(function (p) {
+          if (!prevIds[p.id] && p.id !== net.myId) {
+            netChatLine("", p.name + " נכנס לחדר", true);
+            beep(990, 0.1, 0.07, "triangle");
+          }
+        });
+        Object.keys(prevIds).forEach(function (id) {
+          if (!netEntry(prevIds[id].id) && prevIds[id].id !== net.myId) {
+            netChatLine("", prevIds[id].name + " עזב את החדר", true);
+          }
+        });
+        if (net.isHost && !wasHost) {
+          netChatLine("", "המארח עזב — אתה המארח עכשיו, אתה בוחר מפה ומתחיל.", true);
+          netStatus("אתה המארח עכשיו. בחר מפה ולחץ «התחל מרוץ».");
+        }
+      }
+      netRender();
+      return;
+    }
+    if (m.type === "start") {
+      if (net.phase === "racing") return;
+      var mapId2 = m.mapId | 0;
+      var slots = {};
+      (Array.isArray(m.grid) ? m.grid : net.roster.map(function (p) { return p.id; }))
+        .forEach(function (id, i) { slots[id] = i; });
+      beginOnlineRace({ t: "start", map: clamp(mapId2 % 100, 0, MAPS.length - 1),
+        fill: mapId2 < 100, slots: slots, roster: net.roster,
+        /* countdownAt is the server's clock; +2.2s lines the local
+           countdown up with the normal host-started one */
+        startAt: (+m.countdownAt || Date.now() + 3000) + 2200 });
+      return;
+    }
+    if (m.type === "state" && m.state) {
+      var st = m.state;
+      var d = { x: st.x, y: st.y, z: st.z, h: st.heading,
+        total: st.total, lat: st.lat, sp: st.speed, br: st.br, bo: st.bo };
+      if (netValidateSnap(m.id, d)) applySnapshot(m.id, d);
+      return;
+    }
+    if (m.type === "finish") {
+      if (m.id !== net.myId) netRecordFinish(m.id, m.time);
+      return;
+    }
+    if (m.type === "left") {
+      if (net.phase === "racing" || net.phase === "finished") {
+        var gone = netEntry(m.id);
+        removeRemote(m.id);
+        if (gone) flash(gone.name + " התנתק מהמרוץ");
+      }
+      return;
+    }
+  }
 
   document.getElementById("netCreateBtn").addEventListener("click", function () {
     net.retries = 0;
@@ -7707,6 +7898,11 @@ function updateCamera(dt) {
   function netSendChat() {
     var text = String(netEl.netChatInput.value || "").trim().slice(0, 120);
     if (!text || net.phase === "off") return;
+    if (net.legacy) {
+      netEl.netChatInput.value = "";
+      netChatLine("", "הצ'אט לא עובד בשרת הזה (גרסה ישנה). עם server.js המעודכן הוא יעבוד.", true);
+      return;
+    }
     netEl.netChatInput.value = "";
     netChatLine(net.name, text);
     netSendAll({ t: "chat", name: net.name, text: text });
