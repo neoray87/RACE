@@ -1385,6 +1385,64 @@
     .nitro-head { margin-top:10px; font-size:12px; }
     .nitro-bar { height:12px; }
   }
+
+  /* ================= auth: login / register / guest ================= */
+  #authOverlay { z-index:90; /* above the rotate prompt: sign in first, then turn the phone */ background:radial-gradient(ellipse at 50% 34%, rgba(20,10,48,.42), rgba(6,3,18,.78) 78%);
+    backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
+  .auth-card { width:min(440px,100%); text-align:center; padding:24px 26px 20px; }
+  .auth-logo { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:2px; }
+  .auth-logo .flag { width:40px; height:40px; border-radius:12px; display:grid; place-items:center;
+    background:linear-gradient(150deg,var(--red2,#ff4d2e),#7a0d08); box-shadow:0 8px 20px rgba(0,0,0,.4); }
+  .auth-logo .flag svg { width:26px; height:26px; }
+  .auth-card h1 { font-size:clamp(32px,8vw,44px); }
+  .auth-card .sub { margin:4px 0 14px; font-size:15px; }
+  .auth-close { position:absolute; top:10px; inset-inline-end:10px; width:36px; height:36px; border-radius:11px;
+    border:1px solid var(--line); background:rgba(255,255,255,.07); color:#fff; font-size:17px; font-weight:900; z-index:2; }
+  .auth-tabs { display:flex; gap:8px; margin-bottom:14px; }
+  .auth-tabs button { flex:1; padding:11px 4px; border-radius:14px; font-size:16.5px; font-weight:900;
+    background:rgba(255,255,255,.07); color:#cfc4f5; border:2px solid rgba(255,255,255,.15);
+    transition:transform .12s, background .12s, border-color .12s; }
+  .auth-tabs button[aria-pressed="true"] { background:linear-gradient(160deg, rgba(255,209,102,.28), rgba(255,123,84,.2));
+    color:#ffd166; border-color:#ffd166; }
+  .auth-field { text-align:right; margin-bottom:10px; }
+  .auth-field .net-label { margin:0 2px 5px; }
+  .auth-field .net-input { text-align:right; }
+  .auth-status { min-height:22px; margin:10px 2px 0; font-size:14px; font-weight:800; color:#ffe3ae; line-height:1.5; }
+  .auth-status.err { color:#ffb3c1; }
+  .auth-status.ok { color:#8ef0b3; }
+  .auth-submit { margin-top:12px; }
+  .auth-submit[disabled], .auth-guest[disabled] { opacity:.55; pointer-events:none; }
+  .auth-divider { display:flex; align-items:center; gap:12px; margin:16px 0 12px;
+    color:var(--muted); font-size:13px; font-weight:900; }
+  .auth-divider::before, .auth-divider::after { content:""; flex:1; height:1px; background:var(--line); }
+  .google-wrap { display:flex; justify-content:center; min-height:44px; }
+  .google-disabled { width:100%; max-width:340px; display:flex; align-items:center; justify-content:center; gap:10px;
+    padding:11px 16px; border-radius:99px; border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.88); color:#3c4043; font-size:15.5px; font-weight:700; opacity:.55; cursor:not-allowed; }
+  .google-disabled svg { width:19px; height:19px; flex:none; }
+  .auth-note { margin:10px 2px 0; font-size:12.5px; font-weight:700; color:var(--muted); line-height:1.6; }
+  .auth-account-name { font-size:19px; font-weight:900; color:#ffd166; margin:6px 0 14px; overflow-wrap:anywhere; }
+  .auth-spinner { width:44px; height:44px; margin:14px auto 6px; border-radius:50%;
+    border:5px solid rgba(255,255,255,.16); border-top-color:#ffd166; animation:authSpin .8s linear infinite; }
+  @keyframes authSpin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .auth-spinner { animation:none; } }
+  .account-btn { display:flex; align-items:center; gap:8px; border-radius:14px; padding:7px 12px;
+    color:#fff; font-size:14px; font-weight:900; min-height:2.5rem; }
+  .account-btn svg { width:19px; height:19px; fill:#ffd166; flex:none; }
+  .account-btn .acc-name { max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .account-btn .acc-action { font-size:11.5px; font-weight:900; color:#ffd166; white-space:nowrap; }
+  @media (max-width:640px) {
+    .account-btn .acc-action { display:none; }
+    .account-btn .acc-name { max-width:72px; }
+    .auth-card { padding:18px 18px 16px; }
+  }
+  @media (max-height:560px) {
+    .auth-card { padding:14px 20px 14px; }
+    .auth-card h1 { font-size:30px; }
+    .auth-card .sub { margin-bottom:10px; font-size:13.5px; }
+    .auth-tabs { margin-bottom:10px; }
+    .auth-divider { margin:11px 0 9px; }
+  }
 </style>
 </head>
 <body data-steer="buttons" data-tab="home" data-state="menu">
@@ -1564,6 +1622,64 @@
     <kbd>↑</kbd> גז &nbsp;<kbd>↓</kbd> בלם/רוורס &nbsp;<kbd>←</kbd><kbd>→</kbd> היגוי &nbsp;<kbd>Shift</kbd> ניטרו &nbsp;<kbd>C</kbd> מצלמה &nbsp;<kbd>R</kbd> חזרה למסלול &nbsp;<kbd>P</kbd> השהיה &nbsp;·&nbsp; שלט: <kbd>RT</kbd> גז <kbd>LT</kbd> בלם
   </div>
 
+
+  <div class="overlay" id="authOverlay" role="dialog" aria-modal="true" aria-label="התחברות למשחק">
+    <div class="card glass auth-card">
+      <button class="auth-close" id="authCloseBtn" type="button" aria-label="סגירה" hidden>✕</button>
+      <div class="auth-logo">
+        <span class="flag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="13" rx="2" fill="#fff"/><path d="M2 3h5v4.3H2zm10 0h5v4.3h-5zM7 7.3h5v4.4H7zm10 0h5v4.4h-5zM2 11.7h5V16H2zm10 0h5V16h-5z" fill="#111827"/><path d="M4 16v6" stroke="#e10600" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+        <h1>מרוץ שקיעה</h1>
+      </div>
+      <p class="sub" id="authSub">התחבר כדי שהמטבעות, הרכבים והמפות שלך יישמרו בחשבון ויחכו לך בכל מכשיר.</p>
+
+      <div id="authLoading" hidden>
+        <div class="auth-spinner" aria-hidden="true"></div>
+        <p class="sub" id="authLoadingText">מתחבר לחשבון שלך…</p>
+        <button class="big-btn" id="authRetryBtn" type="button" hidden>נסה שוב</button>
+        <button class="ghost-btn" id="authLoadingGuestBtn" type="button">המשך כאורח בינתיים</button>
+      </div>
+
+      <div id="authAccountBox" hidden>
+        <p class="sub" style="margin-bottom:0">מחובר כ־</p>
+        <div class="auth-account-name" id="authAccountName"></div>
+        <p class="auth-note" style="margin:0 0 6px">ההתקדמות שלך נשמרת אוטומטית בשרת.</p>
+        <button class="big-btn auth-submit" id="authContinueBtn" type="button">המשך לשחק</button>
+        <button class="ghost-btn" id="authLogoutBtn" type="button">יציאה מהחשבון</button>
+      </div>
+
+      <div id="authFormBox">
+        <div class="auth-tabs" role="group" aria-label="התחברות או הרשמה">
+          <button type="button" data-auth-tab="login" aria-pressed="true">התחברות</button>
+          <button type="button" data-auth-tab="register" aria-pressed="false">הרשמה</button>
+        </div>
+        <form id="authForm" novalidate>
+          <div class="auth-field" id="authUsernameField" hidden>
+            <label class="net-label" for="authUsername">שם משתמש</label>
+            <input id="authUsername" class="net-input" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false" dir="auto">
+          </div>
+          <div class="auth-field">
+            <label class="net-label" for="authIdentifier" id="authIdLabel">אימייל או שם משתמש</label>
+            <input id="authIdentifier" class="net-input" maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false" dir="auto">
+          </div>
+          <div class="auth-field">
+            <label class="net-label" for="authPassword">סיסמה</label>
+            <input id="authPassword" class="net-input" type="password" maxlength="72" autocomplete="current-password" dir="ltr" style="text-align:left">
+          </div>
+          <div class="auth-status" id="authStatus" role="status" aria-live="polite"></div>
+          <button class="big-btn auth-submit" id="authSubmit" type="submit">התחברות</button>
+        </form>
+        <div class="auth-divider">או</div>
+        <div class="google-wrap">
+          <div id="googleBtn"></div>
+          <button class="google-disabled" id="googleDisabledBtn" type="button" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>המשך עם Google</button>
+        </div>
+        <p class="auth-note" id="googleNote">בודק אם כניסת גוגל מופעלת בשרת…</p>
+        <button class="ghost-btn auth-guest" id="guestBtn" type="button">המשך כאורח</button>
+        <p class="auth-note">אורח: ההתקדמות נשמרת במכשיר הזה (קוקיז). מחובר: נשמרת בשרת, וגם אם תחליף מכשיר היא תחכה לך.</p>
+      </div>
+    </div>
+  </div>
+
   <div class="overlay" id="menuOverlay">
     <div class="lobby-top">
       <div class="lobby-logo">
@@ -1580,13 +1696,18 @@
       </nav>
       <div class="lobby-wallet">
         <div class="profile-chip glass" id="profileChip" aria-label="הפרופיל שלך">
-          <span class="avatar-wrap"><span class="avatar">נ</span><span class="lvl-badge" id="lobbyLevel">1</span></span>
+          <span class="avatar-wrap"><span class="avatar" id="profileAvatar">נ</span><span class="lvl-badge" id="lobbyLevel">1</span></span>
           <span class="pmeta">
-            <span class="pname-row"><span class="pname">נהוראי</span><span class="ptitle" id="profileTitle">נהג מתחיל</span></span>
+            <span class="pname-row"><span class="pname" id="profileName">נהוראי</span><span class="ptitle" id="profileTitle">נהג מתחיל</span></span>
             <span class="xp-row"><span class="xp-bar"><div id="xpFill"></div></span><span class="xp-text" id="xpText">0/300 XP</span></span>
           </span>
         </div>
         <div class="coin-chip glass" aria-label="מטבעות"><svg class="coin-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd166" stroke="#b34a1c" stroke-width="2"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#ff9e4f" stroke-width="2"/><path d="M12 7.6l1.35 2.75 3.05.44-2.2 2.15.52 3.02L12 14.55l-2.72 1.41.52-3.02-2.2-2.15 3.05-.44z" fill="#b34a1c"/></svg><span id="lobbyCoins">500</span></div>
+        <button class="account-btn glass" id="accountBtn" type="button" aria-label="החשבון שלי">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.9 0-8 2-8 4.5V21h16v-2.5C20 16 15.9 14 12 14z"/></svg>
+          <span class="acc-name" id="accountName">אורח</span>
+          <span class="acc-action" id="accountAction">התחברות</span>
+        </button>
       </div>
     </div>
     <div class="lobby-main">
@@ -4590,6 +4711,7 @@
   }
   document.addEventListener("keydown", function (e) {
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (window.__authOpen) return; /* login screen is up: no race keys behind it */
     if (onInteractive(e) && (e.code === "Space" || e.code === "Enter")) return;
     if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; e.preventDefault(); }
     if (e.code === "KeyP" || e.code === "Escape") togglePause();
@@ -5084,6 +5206,7 @@
     el.flash.classList.add("show");
   }
   function startRace() {
+    if (window.__authOpen) return;
     initAudio();
     if (net.phase === "racing" || net.phase === "finished") return;
     if (net.phase === "lobby" || net.phase === "connecting") {
@@ -7923,10 +8046,505 @@ function updateCamera(dt) {
     if (net.phase !== "off") netSend({ t: "leave" });
   });
 
+
+  /* ================= accounts: login / register / Google / guest =================
+     The game itself is static (GitHub Pages); accounts live on the player's
+     own server (race_server on Render + Postgres):
+       POST /api/register {username,email,password} -> {token,user,save}
+       POST /api/login    {identifier,password}     -> {token,user,save}
+       POST /api/google   {credential}              -> {token,user,save}
+       GET  /api/config                             -> {googleClientId}
+       GET  /api/me       (Bearer token)            -> {user,save}
+       PUT  /api/save     {save} (Bearer token)     -> stores the whole save
+     Logged in: the token sits in a cookie, the next visit signs in by itself
+     and pulls the save from the server; every change is pushed back debounced.
+     Guest: the same save shape is kept locally (cookie + localStorage), so
+     progress survives on this device with no account. If the server is down,
+     guest play always works. */
+  window.__authOpen = true;
+  var AUTH_DEFAULT_API = "https://race-t2l9.onrender.com";
+  var authEl = {};
+  ["authOverlay", "authCloseBtn", "authSub", "authLoading", "authLoadingText", "authRetryBtn",
+   "authLoadingGuestBtn", "authAccountBox", "authAccountName", "authContinueBtn", "authLogoutBtn",
+   "authFormBox", "authForm", "authUsernameField", "authUsername", "authIdentifier", "authIdLabel",
+   "authPassword", "authStatus", "authSubmit", "googleBtn", "googleDisabledBtn", "googleNote",
+   "guestBtn", "accountBtn", "accountName", "accountAction", "profileName", "profileAvatar"]
+    .forEach(function (id) { authEl[id] = document.getElementById(id); });
+  var auth = { mode: "none", user: null, token: "", entered: false, busy: false,
+               tab: "login", displayName: "נהוראי", guestApplied: false };
+  var lastSavedSnapshot = "", saveInFlight = false, saveDebounce = 0;
+
+  function authApiBase() {
+    var v = (netEl.netServer && netEl.netServer.value || "").trim()
+      .replace(/^wss:/i, "https:").replace(/^ws:/i, "http:").replace(/\/+$/, "");
+    return /^https?:\/\/[^/]+/i.test(v) ? v : AUTH_DEFAULT_API;
+  }
+  function authApi(path, opts) {
+    opts = opts || {};
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, opts.timeout || 30000) : 0;
+    var headers = { "Content-Type": "application/json" };
+    if (auth.token) headers.Authorization = "Bearer " + auth.token;
+    return fetch(authApiBase() + path, {
+      method: opts.method || "GET", headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      signal: ctrl ? ctrl.signal : undefined, keepalive: !!opts.keepalive
+    }).then(function (res) {
+      clearTimeout(timer);
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) { /* non-JSON */ }
+        return { status: res.status, ok: res.ok, data: data };
+      });
+    }, function (err) {
+      clearTimeout(timer);
+      var e = new Error("network"); e.network = true; throw e;
+    });
+  }
+  function authErrText(r) {
+    var msg = (r && r.data && (r.data.error || r.data.message)) || "";
+    if (/invalid|incorrect|wrong|credential|password/i.test(msg))
+      return "שם המשתמש/האימייל או הסיסמה לא נכונים.";
+    if (/exist|taken|already|duplicate|unique/i.test(msg))
+      return "כבר קיים חשבון עם האימייל או שם המשתמש הזה — נסה להתחבר.";
+    if (/not found|no user|no account/i.test(msg))
+      return "לא נמצא חשבון כזה — אפשר להירשם בלשונית ההרשמה.";
+    if (/[\u0590-\u05FF]/.test(msg)) return msg;
+    return msg ? "השרת החזיר שגיאה: " + msg : "משהו השתבש בשרת. נסה שוב עוד רגע.";
+  }
+  /* ---- tiny storage: cookie first (what the player asked for), localStorage mirror ---- */
+  function cookieSet(name, value, days) {
+    try {
+      document.cookie = name + "=" + encodeURIComponent(value) + "; path=/; max-age=" +
+        (days * 86400) + "; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+    } catch (e) { /* blocked cookies: localStorage mirror still works */ }
+  }
+  function cookieGet(name) {
+    try {
+      var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+      return m ? decodeURIComponent(m[1]) : "";
+    } catch (e) { return ""; }
+  }
+  function cookieDel(name) {
+    try { document.cookie = name + "=; path=/; max-age=0; SameSite=Lax"; } catch (e) {}
+  }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  /* ---- the save: everything the player has earned + settings ---- */
+  function collectSave() {
+    return {
+      v: 1, savedAt: Date.now(), name: auth.displayName,
+      profile: {
+        coins: profile.coins, xp: profile.xp, level: profile.level,
+        races: profile.races, wins: profile.wins, podiums: profile.podiums,
+        cleanRaces: profile.cleanRaces, top10s: profile.top10s, jobs: profile.jobs,
+        questClaimed: Object.assign({}, profile.questClaimed),
+        unlocked: profile.unlocked, winsPerMap: profile.winsPerMap.slice(),
+        owned: profile.owned.slice(), equipped: profile.equipped,
+        selectedMap: profile.selectedMap, bestPlace: profile.bestPlace.slice()
+      },
+      settings: { steerMode: steerMode, steerSensitivity: steerSensitivity,
+                  muted: muted, camMode: camMode }
+    };
+  }
+  function saveSnapshot() {
+    var s = collectSave(); delete s.savedAt;
+    return JSON.stringify(s);
+  }
+  function saveHasProgress(save) {
+    var p = save && (save.profile || save);
+    if (!p || typeof p !== "object") return false;
+    return (p.races | 0) > 0 || (p.unlocked | 0) > 1 || (p.level | 0) > 1 ||
+      (Array.isArray(p.owned) && p.owned.slice(1).some(Boolean));
+  }
+  function applySave(save, syncScene) {
+    if (!save || typeof save !== "object") return false;
+    var p = (save.profile && typeof save.profile === "object") ? save.profile : save;
+    function num(v, def, min, max) {
+      v = Number(v); if (!isFinite(v)) v = def;
+      return clamp(Math.round(v), min, max);
+    }
+    function intArr(v, len) {
+      var out = [];
+      for (var i = 0; i < len; i++) out.push(num(Array.isArray(v) ? v[i] : 0, 0, 0, 100000));
+      return out;
+    }
+    profile.coins = num(p.coins, 500, 0, 10000000);
+    profile.xp = num(p.xp, 0, 0, 1000000);
+    profile.level = num(p.level, 1, 1, 999);
+    profile.races = num(p.races, 0, 0, 1000000);
+    profile.wins = num(p.wins, 0, 0, 1000000);
+    profile.podiums = num(p.podiums, 0, 0, 1000000);
+    profile.cleanRaces = num(p.cleanRaces, 0, 0, 1000000);
+    profile.top10s = num(p.top10s, 0, 0, 1000000);
+    profile.jobs = num(p.jobs, 0, 0, 1000000);
+    profile.questClaimed = {};
+    if (p.questClaimed && typeof p.questClaimed === "object")
+      Object.keys(p.questClaimed).forEach(function (k) {
+        if (p.questClaimed[k]) profile.questClaimed[k] = true;
+      });
+    profile.unlocked = num(p.unlocked, 1, 1, MAPS.length);
+    profile.winsPerMap = intArr(p.winsPerMap, MAPS.length);
+    profile.bestPlace = intArr(p.bestPlace, MAPS.length);
+    profile.owned = CARS.map(function (_, i) {
+      return i === 0 || !!(Array.isArray(p.owned) && p.owned[i]);
+    });
+    profile.equipped = num(p.equipped, 0, 0, CARS.length - 1);
+    if (!profile.owned[profile.equipped]) profile.equipped = 0;
+    profile.preview = profile.equipped;
+    profile.selectedMap = num(p.selectedMap, 0, 0, profile.unlocked - 1);
+    var st = (save.settings && typeof save.settings === "object") ? save.settings : {};
+    if (["buttons", "wheel", "tilt"].indexOf(st.steerMode) >= 0) setSteerMode(st.steerMode, false);
+    if (isFinite(Number(st.steerSensitivity))) {
+      steerSensitivity = clamp(Number(st.steerSensitivity), 0.5, 1.2);
+      sensRange.value = Math.round(steerSensitivity * 100);
+      document.getElementById("sensOut").textContent = sensRange.value + "%";
+    }
+    if (typeof st.muted === "boolean") {
+      muted = st.muted;
+      document.getElementById("soundBtn").setAttribute("aria-pressed", String(muted));
+      if (masterGain) masterGain.gain.value = muted ? 0 : 0.9;
+    }
+    if (st.camMode === 0 || st.camMode === 1) camMode = st.camMode;
+    if (typeof save.name === "string" && save.name.trim())
+      auth.displayName = save.name.trim().slice(0, 24);
+    if (syncScene) authSceneSync();
+    updateLobby();
+    return true;
+  }
+  /* put the 3D scene in line with a freshly loaded save (car + map) */
+  function authSceneSync() {
+    if (state !== "menu") return;
+    if (player.def !== CARS[profile.equipped]) swapPlayerCar(profile.equipped);
+    if (builtMapId !== MAPS[profile.selectedMap].id) buildTrack(MAPS[profile.selectedMap]);
+    resetRace();
+  }
+
+  /* ---- guest save on this device ---- */
+  function readGuestSave() {
+    var raw = lsGet("race_guest_save") || cookieGet("race_guest_save");
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch (e) { return null; }
+  }
+  function writeGuestSave() {
+    var raw = JSON.stringify(collectSave());
+    lsSet("race_guest_save", raw);
+    if (raw.length < 3500) cookieSet("race_guest_save", raw, 365);
+    cookieSet("race_guest", "1", 365); lsSet("race_guest", "1");
+    lastSavedSnapshot = saveSnapshot();
+  }
+
+  /* ---- pushing the save to the server ---- */
+  function pushSave(keepalive) {
+    if (auth.mode !== "user" || !auth.token) return Promise.resolve(false);
+    var snap = saveSnapshot();
+    if (snap === lastSavedSnapshot && !keepalive) return Promise.resolve(true);
+    if (saveInFlight && !keepalive) return Promise.resolve(false);
+    saveInFlight = true;
+    return authApi("/api/save", { method: "PUT", body: { save: collectSave() },
+                                  keepalive: keepalive, timeout: 20000 })
+      .then(function (r) {
+        saveInFlight = false;
+        if (r.ok) { lastSavedSnapshot = snap; return true; }
+        if (r.status === 401) authSessionExpired();
+        return false;
+      }, function () { saveInFlight = false; return false; });
+  }
+  function authSessionExpired() {
+    /* keep playing: progress falls back to the on-device guest save */
+    auth.token = ""; cookieDel("race_token"); lsDel("race_token");
+    auth.mode = "guest"; auth.user = null;
+    writeGuestSave(); updateAccountUI();
+    showToast("ההתחברות פגה — ההתקדמות נשמרת בינתיים במכשיר הזה. התחבר שוב מהכפתור למעלה.");
+  }
+  /* watch for any change (coins, cars, maps, quests, settings…) and persist it */
+  setInterval(function () {
+    if (!auth.entered || saveSnapshot() === lastSavedSnapshot) return;
+    if (auth.mode === "guest") writeGuestSave();
+    else if (auth.mode === "user") {
+      clearTimeout(saveDebounce);
+      saveDebounce = setTimeout(function () { pushSave(false); }, 1200);
+    }
+  }, 2000);
+  function flushSave() {
+    if (!auth.entered) return;
+    if (auth.mode === "guest") writeGuestSave();
+    else if (auth.mode === "user" && saveSnapshot() !== lastSavedSnapshot) pushSave(true);
+  }
+  window.addEventListener("pagehide", flushSave);
+  window.addEventListener("beforeunload", flushSave);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") flushSave();
+  });
+
+  /* ---- auth screen views ---- */
+  function authShow(view) {
+    authEl.authLoading.hidden = view !== "loading";
+    authEl.authAccountBox.hidden = view !== "account";
+    authEl.authFormBox.hidden = view !== "form";
+    authEl.authCloseBtn.hidden = !auth.entered;
+    authEl.authOverlay.hidden = false;
+    window.__authOpen = true;
+  }
+  function authHide() {
+    authEl.authOverlay.hidden = true;
+    window.__authOpen = false;
+  }
+  function authStatus(msg, kind) {
+    authEl.authStatus.textContent = msg || "";
+    authEl.authStatus.className = "auth-status" + (kind ? " " + kind : "");
+  }
+  function authSetBusy(busy) {
+    auth.busy = busy;
+    authEl.authSubmit.disabled = busy;
+    authEl.guestBtn.disabled = busy;
+    authEl.authSubmit.textContent = busy ? "רגע…" :
+      (auth.tab === "register" ? "יצירת חשבון" : "התחברות");
+  }
+  function authSetTab(tab) {
+    auth.tab = tab;
+    document.querySelectorAll("[data-auth-tab]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.authTab === tab));
+    });
+    var reg = tab === "register";
+    authEl.authUsernameField.hidden = !reg;
+    authEl.authIdLabel.textContent = reg ? "אימייל" : "אימייל או שם משתמש";
+    authEl.authIdentifier.autocomplete = reg ? "email" : "username";
+    authEl.authPassword.autocomplete = reg ? "new-password" : "current-password";
+    authEl.authSub.textContent = reg
+      ? "חשבון אחד, וההתקדמות שלך נשמרת בשרת — מטבעות, רכבים, מפות והכול."
+      : "התחבר כדי שהמטבעות, הרכבים והמפות שלך יישמרו בחשבון ויחכו לך בכל מכשיר.";
+    authStatus("");
+    authSetBusy(false);
+  }
+  function updateAccountUI() {
+    authEl.profileName.textContent = auth.displayName;
+    authEl.profileAvatar.textContent = (auth.displayName || "נ").trim().charAt(0) || "נ";
+    if (netEl.netName) netEl.netName.value = auth.displayName.slice(0, 14);
+    if (auth.mode === "user") {
+      authEl.accountName.textContent = auth.displayName;
+      authEl.accountAction.textContent = "החשבון שלי";
+    } else {
+      authEl.accountName.textContent = "אורח";
+      authEl.accountAction.textContent = "התחברות";
+    }
+    authEl.authAccountName.textContent = auth.displayName;
+  }
+
+  function userDisplayName(user) {
+    if (!user) return auth.displayName;
+    var n = user.username || user.name || user.displayName ||
+      (user.email ? String(user.email).split("@")[0] : "");
+    return String(n || auth.displayName).trim().slice(0, 24) || auth.displayName;
+  }
+  function enterUser(data, opts) {
+    opts = opts || {};
+    auth.token = data.token || auth.token;
+    auth.user = data.user || null;
+    auth.mode = "user"; auth.entered = true;
+    if (auth.token) { cookieSet("race_token", auth.token, 180); lsSet("race_token", auth.token); }
+    auth.displayName = userDisplayName(auth.user);
+    var guestSave = readGuestSave();
+    if (data.save && (saveHasProgress(data.save) || !saveHasProgress(guestSave))) {
+      applySave(data.save, true);
+      auth.displayName = userDisplayName(auth.user); /* account name wins over save name */
+      lastSavedSnapshot = saveSnapshot();
+    } else if (saveHasProgress(guestSave)) {
+      /* fresh account + progress earned as guest on this device: carry it over */
+      applySave(guestSave, true);
+      auth.displayName = userDisplayName(auth.user);
+      lastSavedSnapshot = "";
+      pushSave(false);
+    } else {
+      lastSavedSnapshot = "";
+      pushSave(false); /* initialise the account's save row */
+    }
+    updateAccountUI();
+    authHide();
+    if (!opts.silent) showToast("שלום " + auth.displayName + "! ההתקדמות שלך נשמרת בחשבון.");
+  }
+  function enterGuest(opts) {
+    opts = opts || {};
+    auth.mode = "guest"; auth.entered = true;
+    var guestSave = readGuestSave();
+    if (guestSave && !auth.guestApplied) {
+      applySave(guestSave, !!opts.syncScene);
+      auth.guestApplied = true;
+    }
+    cookieSet("race_guest", "1", 365); lsSet("race_guest", "1");
+    lastSavedSnapshot = saveSnapshot();
+    updateAccountUI();
+    authHide();
+    if (!opts.silent)
+      showToast("משחק כאורח — ההתקדמות נשמרת במכשיר הזה. אפשר להתחבר בכל רגע מהכפתור למעלה.");
+  }
+  function authFail(err, r) {
+    authSetBusy(false);
+    if (err && err.network)
+      authStatus("השרת לא עונה כרגע (השרת החינמי ב־Render לפעמים מתעורר לאט). נסה שוב עוד רגע, או המשך כאורח — ההתקדמות תישמר במכשיר.", "err");
+    else authStatus(authErrText(r), "err");
+  }
+
+  /* ---- Google (client id comes from the server, so it can be set later) ---- */
+  function initGoogle() {
+    authApi("/api/config", { timeout: 20000 }).then(function (r) {
+      var cid = r.ok && r.data && r.data.googleClientId;
+      if (!cid) {
+        authEl.googleNote.textContent =
+          "כניסת גוגל עוד לא הופעלה בשרת (חסר Google Client ID). אפשר להתחבר עם אימייל וסיסמה, או להמשיך כאורח.";
+        return;
+      }
+      var sc = document.createElement("script");
+      sc.src = "https://accounts.google.com/gsi/client";
+      sc.async = true;
+      sc.onload = function () {
+        try {
+          google.accounts.id.initialize({
+            client_id: cid,
+            callback: function (resp) {
+              if (!resp || !resp.credential) return;
+              authStatus("מתחבר עם גוגל…");
+              authApi("/api/google", { method: "POST", body: { credential: resp.credential } })
+                .then(function (r2) {
+                  if (r2.ok && r2.data && r2.data.token) enterUser(r2.data);
+                  else authFail(null, r2);
+                }, function (e) { authFail(e, null); });
+            }
+          });
+          google.accounts.id.renderButton(authEl.googleBtn, {
+            theme: "outline", size: "large", shape: "pill",
+            text: "continue_with", locale: "he", width: 320
+          });
+          authEl.googleDisabledBtn.hidden = true;
+          authEl.googleNote.textContent = "";
+        } catch (e) {
+          authEl.googleNote.textContent = "כניסת גוגל לא נטענה בדפדפן הזה — אפשר להתחבר עם אימייל וסיסמה.";
+        }
+      };
+      sc.onerror = function () {
+        authEl.googleNote.textContent = "כניסת גוגל לא נטענה — אפשר להתחבר עם אימייל וסיסמה, או כאורח.";
+      };
+      document.head.appendChild(sc);
+    }, function () {
+      authEl.googleNote.textContent =
+        "השרת לא עונה כרגע, אז כניסת גוגל לא זמינה. אפשר להמשיך כאורח — ההתקדמות תישמר במכשיר.";
+    });
+  }
+
+  /* ---- wiring ---- */
+  document.querySelectorAll("[data-auth-tab]").forEach(function (b) {
+    b.addEventListener("click", function () { authSetTab(b.dataset.authTab); });
+  });
+  authEl.authForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (auth.busy) return;
+    var identifier = authEl.authIdentifier.value.trim();
+    var password = authEl.authPassword.value;
+    var username = authEl.authUsername.value.trim();
+    if (auth.tab === "register") {
+      if (username.length < 3) { authStatus("שם משתמש צריך לפחות 3 תווים.", "err"); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) { authStatus("הכנס כתובת אימייל תקינה.", "err"); return; }
+    } else if (!identifier) { authStatus("הכנס אימייל או שם משתמש.", "err"); return; }
+    if (password.length < 6) { authStatus("הסיסמה צריכה לפחות 6 תווים.", "err"); return; }
+    authSetBusy(true);
+    authStatus(auth.tab === "register" ? "יוצר חשבון…" :
+      "מתחבר… (אם השרת ישן, זה יכול לקחת עד חצי דקה)");
+    var req = auth.tab === "register"
+      ? authApi("/api/register", { method: "POST",
+          body: { username: username, email: identifier, password: password } })
+      : authApi("/api/login", { method: "POST",
+          body: { identifier: identifier, password: password } });
+    req.then(function (r) {
+      authSetBusy(false);
+      if (r.ok && r.data && r.data.token) {
+        authEl.authPassword.value = "";
+        enterUser(r.data);
+      } else authFail(null, r);
+    }, function (err) { authFail(err, null); });
+  });
+  authEl.guestBtn.addEventListener("click", function () {
+    if (auth.entered && auth.mode === "guest") { authHide(); return; }
+    enterGuest({ syncScene: true });
+  });
+  authEl.authLoadingGuestBtn.addEventListener("click", function () {
+    enterGuest({ syncScene: true });
+  });
+  authEl.authRetryBtn.addEventListener("click", function () { authAutoLogin(); });
+  authEl.authContinueBtn.addEventListener("click", authHide);
+  authEl.authCloseBtn.addEventListener("click", authHide);
+  authEl.authLogoutBtn.addEventListener("click", function () {
+    var done = function () {
+      writeGuestSave(); /* keep a local copy so guest play continues where you left off */
+      auth.token = ""; auth.user = null; auth.mode = "none"; auth.entered = false;
+      auth.guestApplied = true;
+      cookieDel("race_token"); lsDel("race_token");
+      updateAccountUI();
+      authSetTab("login");
+      authShow("form");
+      authStatus("התנתקת. ההתקדמות שמורה בחשבון, וגם במכשיר הזה אם תמשיך כאורח.", "ok");
+    };
+    if (auth.mode === "user" && saveSnapshot() !== lastSavedSnapshot) {
+      authEl.authLogoutBtn.disabled = true;
+      authEl.authLogoutBtn.textContent = "שומר ויוצא…";
+      pushSave(false).then(function () {
+        authEl.authLogoutBtn.disabled = false;
+        authEl.authLogoutBtn.textContent = "יציאה מהחשבון";
+        done();
+      });
+    } else done();
+  });
+  authEl.accountBtn.addEventListener("click", function () {
+    initAudio(); beep(600, 0.05, 0.04);
+    if (auth.mode === "user") { updateAccountUI(); authShow("account"); }
+    else {
+      authEl.guestBtn.textContent = auth.entered ? "חזרה למשחק כאורח" : "המשך כאורח";
+      authShow("form");
+    }
+  });
+
+  function authAutoLogin() {
+    authShow("loading");
+    authEl.authRetryBtn.hidden = true;
+    authEl.authLoadingText.textContent = "מתחבר לחשבון שלך… (השרת החינמי לפעמים מתעורר לאט)";
+    authApi("/api/me", { timeout: 45000 }).then(function (r) {
+      if (r.ok && r.data && r.data.user) {
+        enterUser({ token: auth.token, user: r.data.user, save: r.data.save }, { silent: true });
+        showToast("ברוך שובך, " + auth.displayName + "!");
+      } else if (r.status === 401 || r.status === 403) {
+        auth.token = ""; cookieDel("race_token"); lsDel("race_token");
+        authShow("form");
+        authStatus("ההתחברות הקודמת פגה — התחבר שוב, או המשך כאורח.", "err");
+      } else {
+        authEl.authLoadingText.textContent = "השרת החזיר שגיאה. אפשר לנסות שוב, או להמשיך כאורח בינתיים.";
+        authEl.authRetryBtn.hidden = false;
+      }
+    }, function () {
+      authEl.authLoadingText.textContent =
+        "השרת לא עונה כרגע. החשבון שלך עדיין מחובר כאן — נסה שוב עוד רגע, או המשך כאורח בינתיים (ההתקדמות תישמר במכשיר).";
+      authEl.authRetryBtn.hidden = false;
+    });
+  }
+
+  /* ---- first screen: account if we have one, guest if chosen before, else login ---- */
+  authSetTab("login");
+  updateAccountUI();
+  initGoogle();
+  auth.token = cookieGet("race_token") || lsGet("race_token");
+  if (auth.token) {
+    authAutoLogin();
+  } else if ((cookieGet("race_guest") || lsGet("race_guest")) && readGuestSave()) {
+    enterGuest({ silent: true }); /* scene sync happens right after the main init below */
+  } else {
+    authShow("form");
+  }
+
   /* ================= main loop ================= */
   buildTrack(MAPS[profile.selectedMap]);
   resetRace();
   updateLobby();
+  authSceneSync(); /* a save loaded at entry may carry another car */
   var lastT = performance.now(), acc = 0, frameNo = 0;
   function loop(now) {
     requestAnimationFrame(loop);
