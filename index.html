@@ -105,17 +105,18 @@
   .bar { height: 7px; border-radius: 99px; background: rgba(255,255,255,.14); overflow: hidden; margin-top: 7px; }
   .bar > div { height: 100%; border-radius: 99px; width: 0%; }
   #speedFill { background: linear-gradient(90deg, #ffd166, #ff7b54, #ff4d6d); transition: width .07s linear; }
-  .nitro-head { display: flex; justify-content: space-between; align-items: center; margin-top: 9px;
+  .objective-head { display: flex; justify-content: space-between; align-items: center; margin-top: 9px;
     font-size: 11px; font-weight: 900; color: #a5f3fc; direction: rtl; }
-  .nitro-head .key { color: #7dd3fc; font-weight: 700; }
-  .nitro-bar { height: 11px; border-radius: 99px; background: rgba(8,20,40,.65);
+  .objective-head .key { color: #7dd3fc; font-weight: 700; }
+  #objectiveLabel { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .objective-bar { height: 11px; border-radius: 99px; background: rgba(8,20,40,.65);
     border: 1px solid rgba(125,211,252,.35); overflow: hidden; position: relative; }
-  #nitroFill { height: 100%; width: 45%; border-radius: 99px;
+  #objectiveFill { height: 100%; width: 45%; border-radius: 99px;
     background: linear-gradient(90deg, #0369a1, #06b6d4, #a5f3fc); transition: width .08s linear; }
-  .nitro-bar::after { content: ""; position: absolute; inset: 0;
+  .objective-bar::after { content: ""; position: absolute; inset: 0;
     background: repeating-linear-gradient(90deg, transparent 0 17px, rgba(10,8,30,.55) 17px 19px); }
-  .nitro.full #nitroFill { animation: nitroPulse .45s ease-in-out infinite alternate; }
-  @keyframes nitroPulse { from { filter: brightness(1); } to { filter: brightness(1.6); } }
+  #objectiveBox.full #objectiveFill { animation: objectivePulse .45s ease-in-out infinite alternate; }
+  @keyframes objectivePulse { from { filter: brightness(1); } to { filter: brightness(1.6); } }
 
   #flash {
     position: absolute; top: 21%; left: 0; right: 0; text-align: center; z-index: 6;
@@ -178,8 +179,8 @@
       bottom: auto; top: calc(58px + env(safe-area-inset-top, 0px)); border-radius: 16px; }
     #speedNum { font-size: 29px; }
     .speedo .bar { display: none; }
-    .nitro-head { margin-top: 3px; font-size: 10px; }
-    .nitro-bar { height: 8px; }
+    .objective-head { margin-top: 3px; font-size: 10px; }
+    .objective-bar { height: 8px; }
     #flash { top: 30%; }
     #limitBanner { top: calc(56px + env(safe-area-inset-top, 0px)); font-size: 14.5px; padding: 7px 16px; max-width: 94vw; white-space: normal; text-align: center; }
     .hud-top { padding-inline: 12px; }
@@ -259,7 +260,7 @@
   .pedal.brake.active .pedal-art { transform: translateY(5px) scale(.96) rotateX(9deg);
     filter: drop-shadow(0 4px 22px rgba(248,113,113,.9)) brightness(1.25); }
 
-  .nitro-btn {
+  .hand-btn {
     position: absolute; right: 96px; bottom: calc(100% + 10px);
     width: 58px; height: 58px; border-radius: 50%; padding: 0; touch-action: none;
     border: 2px solid rgba(125,211,252,.55); color: #a5f3fc;
@@ -268,14 +269,14 @@
     box-shadow: 0 10px 22px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.22);
     transition: transform .07s, background .07s;
   }
-  .nitro-btn svg { width: 26px; height: 26px; fill: #7dd3fc; margin-bottom: 9px; }
-  .nitro-btn small {
+  .hand-btn svg { width: 26px; height: 26px; fill: #7dd3fc; margin-bottom: 9px; }
+  .hand-btn small {
     position: absolute; bottom: 7px; left: 0; right: 0; text-align: center;
     font-size: 10.5px; font-weight: 900; color: #cffafe;
   }
-  .nitro-btn.active { background: radial-gradient(circle at 50% 30%, #a5f3fc, #06b6d4 78%); transform: scale(.92); }
-  .nitro-btn.active svg { fill: #083344; }
-  .nitro-btn.active small { color: #083344; }
+  .hand-btn.active { background: radial-gradient(circle at 50% 30%, #a5f3fc, #06b6d4 78%); transform: scale(.92); }
+  .hand-btn.active svg { fill: #083344; }
+  .hand-btn.active small { color: #083344; }
 
   .kbd-hint {
     position: absolute; left: 50%; transform: translateX(-50%); z-index: 5;
@@ -400,7 +401,7 @@
     .steer-btn { width: 62px; height: 62px; }
     .pedal.gas svg { width: 56px; height: 92px; }
     .pedal.brake svg { width: 72px; height: 62px; }
-    .nitro-btn { width: 50px; height: 50px; right: 80px; }
+    .hand-btn { width: 50px; height: 50px; right: 80px; }
     .standings { display: none !important; }
     .minimap-wrap { display: block; top: calc(54px + env(safe-area-inset-top, 0px)); padding: 4px; }
     .minimap-wrap canvas { width: 66px; height: 66px; }
@@ -596,7 +597,7 @@
     .lobby-panel { max-height: calc(100% - 8px); }
   }
   @media (prefers-reduced-motion: reduce) {
-    #flash.show, #countdown.pop, .nitro.full #nitroFill { animation-duration: .01s; }
+    #flash.show, #countdown.pop, #objectiveBox.full #objectiveFill { animation-duration: .01s; }
   }
 
   /* ================= redesign: F1 broadcast style ================= */
@@ -1318,7 +1319,7 @@
   /* ================= desktop speedo / boost gauge =================
      Computer only (fine pointer): a domed dark cluster in the
      bottom-right corner with a cyan speed arc, a big digital
-     readout, a gear pill and a segmented nitro bar.
+     readout, a gear pill and a segmented objective bar.
      Phones (coarse pointer) keep the existing compact speedo. */
   .gauge-arc { display:none; }
   @media (pointer:fine) {
@@ -1357,21 +1358,21 @@
       background:#2b3648; border-radius:99px;
     }
     #speedFill { background:linear-gradient(90deg,#67e8f9,#38bdf8 55%,#f59e0b 84%,#ef4444); }
-    .nitro-head { margin-top:14px; font-size:13px; color:#e2e8f0; }
-    .nitro-head .key { color:#7dd3fc; font-weight:800; }
-    .nitro-bar {
+    .objective-head { margin-top:14px; font-size:13px; color:#e2e8f0; }
+    .objective-head .key { color:#7dd3fc; font-weight:800; }
+    .objective-bar {
       height:14px; margin-top:6px; border:none; border-radius:4px;
       background:#263242;
     }
-    #nitroFill {
+    #objectiveFill {
       border-radius:4px;
       background:linear-gradient(90deg,#0891b2,#22d3ee 60%,#67e8f9);
     }
-    .nitro-bar::after {
+    .objective-bar::after {
       background:repeating-linear-gradient(90deg,
         transparent 0 calc(16.666% - 3px), #0b1220 calc(16.666% - 3px) 16.666%);
     }
-    .nitro.full .nitro-bar { box-shadow:0 0 14px rgba(34,211,238,.65); }
+    #objectiveBox.full .objective-bar { box-shadow:0 0 14px rgba(34,211,238,.65); }
     /* keep the keyboard hint clear of the gauge in the corner */
     .kbd-hint { left:calc(50% - 125px); }
   }
@@ -1382,8 +1383,8 @@
     .speedo .unit { font-size:13px; padding-bottom:7px; }
     .speedo .gear { font-size:12.5px; bottom:5px; padding:1px 7px; }
     .speedo .bar { margin-top:9px; }
-    .nitro-head { margin-top:10px; font-size:12px; }
-    .nitro-bar { height:12px; }
+    .objective-head { margin-top:10px; font-size:12px; }
+    .objective-bar { height:12px; }
   }
 
   /* ================= phone touch controls: big thumb targets =================
@@ -1393,7 +1394,7 @@
   .touch { bottom:calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
   .touch.steer { left:calc(16px + env(safe-area-inset-left,0px)); }
   .touch.pedals { right:calc(16px + env(safe-area-inset-right,0px)); gap:16px;
-    --gas-w:clamp(80px,21vh,102px); --brake-w:clamp(110px,29vh,136px); --nitro-s:clamp(64px,17vh,78px); }
+    --gas-w:clamp(80px,21vh,102px); --brake-w:clamp(110px,29vh,136px); --hand-s:clamp(64px,17vh,78px); }
   .steer-btns { gap:18px; }
   .steer-btn { width:clamp(84px,22.5vh,108px); height:clamp(84px,22.5vh,108px); border-width:2.5px; }
   .steer-btn svg { width:clamp(38px,10vh,48px); height:clamp(38px,10vh,48px); }
@@ -1408,14 +1409,14 @@
   .pedal .pedal-label { font-size:17px; padding:3px 15px; border-radius:99px;
     background:rgba(5,8,16,.55); border:1px solid rgba(255,255,255,.16);
     backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
-  .nitro-btn { width:var(--nitro-s); height:var(--nitro-s);
-    right:calc(var(--gas-w) + 16px + var(--brake-w)/2 - var(--nitro-s)/2); bottom:calc(100% + 14px); }
-  .nitro-btn svg { width:30px; height:30px; margin-bottom:11px; }
-  .nitro-btn small { font-size:11.5px; bottom:8px; }
+  .hand-btn { width:var(--hand-s); height:var(--hand-s);
+    right:calc(var(--gas-w) + 16px + var(--brake-w)/2 - var(--hand-s)/2); bottom:calc(100% + 14px); }
+  .hand-btn svg { width:30px; height:30px; margin-bottom:11px; }
+  .hand-btn small { font-size:11.5px; bottom:8px; }
   @media (max-height:340px) {
     .steer-btn { width:76px; height:76px; }
     .wheel-wrap { width:140px; height:140px; }
-    .touch.pedals { --gas-w:74px; --brake-w:102px; --nitro-s:58px; }
+    .touch.pedals { --gas-w:74px; --brake-w:102px; --hand-s:58px; }
     .reset-btn { width:50px; height:50px; }
   }
 
@@ -1425,7 +1426,7 @@
       radial-gradient(ellipse at 50% 34%, rgba(17,22,36,.45), rgba(4,6,12,.84) 82%);
     backdrop-filter:blur(7px) saturate(1.15); -webkit-backdrop-filter:blur(7px) saturate(1.15);
     padding-top:calc(14px + env(safe-area-inset-top,0px));
-    padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     justify-content:flex-start; }
   #authOverlay .auth-card { margin-block:auto; }
   .auth-card { width:min(440px,100%); text-align:center; padding:26px 28px 22px; border-radius:24px;
@@ -1540,6 +1541,94 @@
     .auth-guest { min-height:46px; margin-top:10px; }
     .auth-note { margin-top:9px; padding:8px 11px; font-size:11.5px; }
   }
+
+  @media (max-height:860px) {
+    .auth-card { padding:16px 20px 14px; }
+    .auth-logo .flag { width:40px; height:40px; }
+    .auth-card h1 { font-size:31px; }
+    .auth-card .sub { margin:3px auto 10px; font-size:13.5px; }
+    .auth-tabs { margin-bottom:10px; }
+    .auth-tabs button { min-height:42px; padding:8px 4px; }
+    .auth-field { margin-bottom:8px; }
+    .auth-field .net-input { min-height:46px; padding:10px 13px; }
+    .auth-submit { min-height:50px; margin-top:10px; }
+    .auth-divider { margin:11px 0 9px; }
+    .google-disabled { min-height:46px; }
+    .auth-guest { min-height:46px; margin-top:9px; }
+    .auth-note { margin-top:8px; padding:7px 10px; font-size:11.5px; }
+  }
+  /* ================= mode select (opened by Play) ================= */
+  #modeOverlay { z-index:85; } /* above the rotate prompt: choosing a mode works in portrait too */
+  body:has(#modeOverlay:not([hidden])) #rotateOverlay { display:none !important; }
+  .mode-card-wrap { width:min(980px,97vw); max-height:calc(100dvh - 24px); overflow-y:auto;
+    border-radius:22px; padding:20px 22px 22px; text-align:start; }
+  .mode-head { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+  .mode-head h2 { margin:0; font-size:27px; font-weight:900; }
+  .mode-head p { margin:5px 0 0; color:var(--muted); font-weight:700; font-size:13.5px; line-height:1.55; }
+  .mode-close { flex:none; width:42px; height:42px; border-radius:12px; border:1px solid var(--line);
+    background:rgba(255,255,255,.07); color:#fff; font-size:19px; font-weight:900; }
+  .mode-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-top:16px; }
+  .mode-card { border-radius:17px; padding:15px 16px; background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+    border:1.5px solid var(--line); display:flex; flex-direction:column; gap:7px; }
+  .mode-card.hero { border-color:rgba(225,6,0,.65); background:linear-gradient(165deg,rgba(225,6,0,.24),rgba(255,255,255,.03)); }
+  .mode-card .micon { width:40px; height:40px; border-radius:11px; display:grid; place-items:center;
+    background:rgba(255,197,49,.14); border:1px solid rgba(255,197,49,.4); }
+  .mode-card .micon svg { width:23px; height:23px; fill:var(--gold); }
+  .mode-card h3 { margin:0; font-size:19px; font-weight:900; }
+  .mode-card p { margin:0; color:var(--muted); font-size:13px; font-weight:700; line-height:1.55; flex:1; }
+  .mode-meta { display:flex; flex-wrap:wrap; gap:6px; }
+  .mode-meta span { font-size:11.5px; font-weight:900; color:#ffe3ae; background:rgba(0,0,0,.32);
+    border:1px solid rgba(255,209,102,.35); border-radius:99px; padding:3px 9px; }
+  .mode-start { width:100%; padding:12px; font-size:16.5px; border-radius:13px; margin-top:4px; }
+  .mode-section { margin-top:20px; }
+  .mode-section > h3 { margin:0 0 4px; font-size:19px; font-weight:900; }
+  .mode-section > p { margin:0 0 11px; color:var(--muted); font-size:13px; font-weight:700; line-height:1.55; }
+  .career-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px; }
+  .career-card { border-radius:15px; padding:13px 15px; border:1.5px solid var(--line);
+    background:rgba(255,255,255,.05); display:flex; flex-direction:column; gap:6px; }
+  .career-card.done { border-color:rgba(74,222,128,.5); }
+  .career-card.locked { opacity:.62; }
+  .career-card .ch-top { display:flex; justify-content:space-between; gap:8px; font-size:11.5px;
+    font-weight:900; color:var(--gold); }
+  .career-card h4 { margin:0; font-size:16.5px; font-weight:900; }
+  .career-card p { margin:0; color:var(--muted); font-size:12.5px; font-weight:700; line-height:1.55; flex:1; }
+  .daily-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; }
+  .daily-card { border-radius:15px; padding:13px 15px; border:1.5px solid var(--line); background:rgba(255,255,255,.05); }
+  .daily-card.done { border-color:rgba(255,197,49,.65); }
+  .daily-card b { display:block; font-size:15px; }
+  .daily-card small { display:block; color:var(--muted); font-weight:800; margin-top:3px; line-height:1.5; }
+  .daily-bar { height:7px; border-radius:99px; background:rgba(255,255,255,.14); overflow:hidden; margin:9px 0; }
+  .daily-bar > div { height:100%; background:linear-gradient(90deg,var(--red2),var(--gold)); border-radius:99px; }
+  /* garage: upgrades + paint, inside the cars panel */
+  .garage { margin-top:20px; border-top:2px solid var(--red); padding-top:16px; }
+  .garage h3 { border:none !important; padding:0 !important; }
+  .upg-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:11px; }
+  .upg-card { border-radius:15px; padding:13px 15px; border:1.5px solid var(--line); background:rgba(255,255,255,.05); }
+  .upg-card b { font-size:16px; }
+  .upg-card p { margin:4px 0 9px; color:var(--muted); font-size:12.5px; font-weight:700; line-height:1.5; }
+  .upg-pips { display:flex; gap:4px; margin-bottom:10px; }
+  .upg-pips span { flex:1; height:8px; border-radius:99px; background:rgba(255,255,255,.15); }
+  .upg-pips span.on { background:linear-gradient(90deg,var(--red2),var(--gold)); }
+  .paint-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0 14px; }
+  .paint-label { width:100%; font-size:13px; font-weight:900; color:#ffe3ae; }
+  .swatch-btn { width:38px; height:38px; border-radius:50%; border:2.5px solid rgba(255,255,255,.35);
+    padding:0; flex:none; }
+  .swatch-btn[aria-pressed="true"] { border-color:#fff; box-shadow:0 0 0 3px var(--gold); }
+  .finish-btn { border:1.5px solid var(--line); background:rgba(255,255,255,.07); color:#fff;
+    border-radius:99px; padding:8px 15px; font-size:13.5px; font-weight:900; }
+  .finish-btn[aria-pressed="true"] { background:linear-gradient(180deg,var(--red2),var(--red)); border-color:transparent; }
+  @media (max-width:700px) {
+    .mode-card-wrap { padding:15px 14px 17px; }
+    .mode-grid, .career-list, .daily-list, .upg-grid { grid-template-columns:1fr; }
+    .mode-head h2 { font-size:23px; }
+  }
+  @media (max-height:560px) {
+    .mode-card-wrap { padding:13px 16px 15px; }
+    .mode-grid { grid-template-columns:repeat(3,1fr); }
+    .career-list, .daily-list { grid-template-columns:repeat(2,1fr); }
+    .mode-card p, .career-card p { display:none; }
+    .mode-card h3 { font-size:16px; }
+  }
 </style>
 </head>
 <body data-steer="buttons" data-tab="home" data-state="menu">
@@ -1550,9 +1639,9 @@
 <div class="vignette"></div>
   <div class="hud-top">
     <div class="race-panel glass">
-      <div class="cell place-cell"><span class="label">מקום</span><span class="value" id="hudPlace">10/20</span></div>
-      <div class="cell"><span class="label">הקפה</span><span class="value" id="hudLap">1/2</span></div>
-      <div class="cell"><span class="label">זמן</span><span class="value" id="hudTime">0:00.0</span></div>
+      <div class="cell place-cell"><span class="label" id="hudPlaceLabel">מקום</span><span class="value" id="hudPlace">10/20</span></div>
+      <div class="cell"><span class="label" id="hudLapLabel">הקפה</span><span class="value" id="hudLap">1/2</span></div>
+      <div class="cell"><span class="label" id="hudTimeLabel">זמן</span><span class="value" id="hudTime">0:00.0</span></div>
     </div>
     <div class="top-btns">
       <button class="icon-btn glass" id="camBtn" aria-label="החלפת מצלמה" title="מצלמה (C)">
@@ -1577,7 +1666,7 @@
     <div id="limitChip">אזהרות 0/3</div>
   </div>
 
-  <div class="speedo glass" role="img" aria-label="מד מהירות וניטרו">
+  <div class="speedo glass" role="img" aria-label="מד מהירות ומטרת המצב">
     <svg class="gauge-arc" viewBox="0 0 252 118" aria-hidden="true">
       <defs>
         <linearGradient id="gaugeGrad" gradientUnits="userSpaceOnUse" x1="16" y1="0" x2="236" y2="0">
@@ -1606,9 +1695,9 @@
       <span class="gear" id="gearBox">N</span>
     </div>
     <div class="bar"><div id="speedFill"></div></div>
-    <div class="nitro" id="nitroBox">
-      <div class="nitro-head"><span>ניטרו</span><span class="key" id="nitroKey">Shift</span></div>
-      <div class="nitro-bar"><div id="nitroFill"></div></div>
+    <div class="objective" id="objectiveBox">
+      <div class="objective-head"><span id="objectiveLabel">התקדמות מרוץ</span><span class="key" id="objectiveVal"></span></div>
+      <div class="objective-bar"><div id="objectiveFill"></div></div>
     </div>
   </div>
 
@@ -1660,9 +1749,9 @@
   </div>
 
   <div class="touch pedals">
-    <button class="nitro-btn" id="btnBoost" aria-label="ניטרו">
-      <svg viewBox="0 0 24 24"><path d="M13.5 1.5c.6 4.2-1.2 6.6-3.1 8.9-1.5 1.8-3 3.5-3 6.1a6.6 6.6 0 0 0 13.2 0c0-2-1-3.8-2.1-5.4-.4 1.1-1.1 2-2.2 2.7.5-4.4-.6-8.7-2.8-12.3zM12 21.6a3.4 3.4 0 0 1-3.4-3.4c0-1.5.9-2.6 1.8-3.8.8-1 1.6-2.1 1.9-3.6 1.7 1.9 3.1 4.2 3.1 7.4A3.4 3.4 0 0 1 12 21.6z"/></svg>
-      <small>ניטרו</small>
+    <button class="hand-btn" id="btnHand" aria-label="בלם יד לדריפט">
+      <svg viewBox="0 0 24 24"><path d="M5 20a9 9 0 1 1 14 0l-2.2-1.2A6.4 6.4 0 1 0 7.2 18.8zM12 5.5 15.8 13l-2.3 1.1L10.6 7.2zM4.6 15.8l3.5-.6.4 2.4-3.5.6zM19.4 15.8l.4 2.4-3.5-.6.4-2.4z"/></svg>
+      <small>בלם יד</small>
     </button>
     <button class="pedal brake" id="btnBrake" aria-label="בלם">
       <span class="pedal-art">
@@ -1716,7 +1805,7 @@
   </div>
 
   <div class="kbd-hint glass">
-    <kbd>↑</kbd> גז &nbsp;<kbd>↓</kbd> בלם/רוורס &nbsp;<kbd>←</kbd><kbd>→</kbd> היגוי &nbsp;<kbd>Shift</kbd> ניטרו &nbsp;<kbd>C</kbd> מצלמה &nbsp;<kbd>R</kbd> חזרה למסלול &nbsp;<kbd>P</kbd> השהיה &nbsp;·&nbsp; שלט: <kbd>RT</kbd> גז <kbd>LT</kbd> בלם
+    <kbd>↑</kbd> גז &nbsp;<kbd>↓</kbd> בלם/רוורס &nbsp;<kbd>←</kbd><kbd>→</kbd> היגוי &nbsp;<kbd>Shift</kbd>/<kbd>רווח</kbd> בלם יד &nbsp;<kbd>C</kbd> מצלמה &nbsp;<kbd>R</kbd> חזרה למסלול &nbsp;<kbd>P</kbd> השהיה &nbsp;·&nbsp; שלט: <kbd>RT</kbd> גז <kbd>LT</kbd> בלם
   </div>
 
 
@@ -1842,6 +1931,7 @@
         <h3>חנות / מוסך</h3>
         <p class="panel-sub">לחץ על רכב כדי לראות אותו בלובי. כל רכב נפתח לקנייה רק אחרי 5 ניצחונות במפה שלו, והמחיר שלו שווה בדיוק לרווח מ־5 הניצחונות האלה. הרכב האחרון הוא הבוגאטי.</p>
         <div class="car-grid" id="carsGrid"></div>
+        <div class="garage" id="garageBox"></div>
       </section>
 
 
@@ -1909,7 +1999,7 @@
       </div>
 
       <div class="play-panel glass">
-        <div class="pp-mode">מרוץ · 20 נהגים · גריד F1 מלא</div>
+        <div class="pp-mode">מרוץ · קריירה · דריפט · מרדף · משלוחים</div>
         <div class="pp-map" id="playMapName"></div>
         <div class="pp-meta" id="playMapMeta"></div>
         <button class="play-btn" id="startBtn">שחק!</button>
@@ -1920,6 +2010,29 @@
         </div>
       </div>
       <div id="lobbyToast" role="status"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="modeOverlay" hidden role="dialog" aria-modal="true" aria-label="בחירת מצב משחק">
+    <div class="mode-card-wrap glass">
+      <div class="mode-head">
+        <div>
+          <h2>איך משחקים היום?</h2>
+          <p id="modeSub"></p>
+        </div>
+        <button class="mode-close" id="modeCloseBtn" type="button" aria-label="סגירה">✕</button>
+      </div>
+      <div class="mode-grid" id="modeGrid"></div>
+      <div class="mode-section">
+        <h3>מצב קריירה · פרקים ויריבים</h3>
+        <p>סיפור אחד לאורך כל המסלולים: כל פרק נגד יריב קבוע, עם מטרה ופרס. פרק חדש נפתח רק כשעוברים את הקודם. הכניסה חינם.</p>
+        <div class="career-list" id="careerList"></div>
+      </div>
+      <div class="mode-section">
+        <h3>אתגרים יומיים</h3>
+        <p>שלושה אתגרים חדשים בכל יום. משלימים בכל מצב משחק, ולוחצים «קבל פרס» כאן.</p>
+        <div class="daily-list" id="dailyList"></div>
+      </div>
     </div>
   </div>
 
@@ -1966,7 +2079,7 @@
           <div class="pad-steer-track"><div id="padSteerDot"></div></div>
           <div class="pad-trig"><small>RT · גז</small><div class="track"><div class="fill" id="padGasFill"></div></div></div>
         </div>
-        <div class="pad-map"><b>סטיק שמאלי</b> היגוי · <b>RT</b> גז · <b>LT</b> בלם · <b>X / RB</b> ניטרו · <b>Y</b> מצלמה · <b>Menu</b> הפסקה · <b>View</b> חזרה למסלול. בתפריטים: <b>A</b> אישור, <b>B</b> חזרה, <b>LB/RB</b> מעבר לשוניות. עובד עם שלט Xbox, PlayStation ושלטים סטנדרטיים אחרים.</div>
+        <div class="pad-map"><b>סטיק שמאלי</b> היגוי · <b>RT</b> גז · <b>LT</b> בלם · <b>X / RB</b> בלם יד · <b>Y</b> מצלמה · <b>Menu</b> הפסקה · <b>View</b> חזרה למסלול. בתפריטים: <b>A</b> אישור, <b>B</b> חזרה, <b>LB/RB</b> מעבר לשוניות. עובד עם שלט Xbox, PlayStation ושלטים סטנדרטיים אחרים.</div>
       </div>
       <button class="big-btn" id="resumeBtn">ממשיכים</button>
       <button class="ghost-btn" id="restartBtn1">מרוץ חדש</button>
@@ -2039,7 +2152,7 @@
      half-width 0.17). Touching the kerb, or one wheel out, is nothing —
      a warning/penalty needs at least two fully-out wheels. */
   var WHEEL_OUT_LAT = ROAD_HALF + 1.1 + 0.17;
-  var MAX_SPEED = 58, NITRO_SPEED = 70; /* player cap scales with the owned car */
+  var MAX_SPEED = 58, TOP_REF = 70; /* player cap scales with the owned car */
   /* Full F1 grid: you + 19 bots. Listed fastest-first; grid slots are
      handed out in this order, skipping the player's slot (P10), so the
      nine cars ahead are the quick ones and the ten behind are slower —
@@ -2203,36 +2316,196 @@
     { name: "טויוטה GR86", en: "TOYOTA GR86", cls: "רמה 1 · ספורט קופה", price: 0, reqMap: null, style: "coupe", detail: "gr86",
       desc: "קופה קלה ומאוזנת — הרכב ללמוד איתו את המסלולים.",
       color: 0xe8e6df, dark: 0x8a877e, css: "#e8e6df", accent: 0xe10600, num: "86",
-      top: 0.96, accel: 0.92, grip: 0.94, nitro: 0.9, show: [55, 52, 58, 50] },
+      top: 0.96, accel: 0.92, grip: 0.94, brake: 0.92, show: [55, 52, 58, 50] },
     { name: "פורד מוסטנג GT", en: "FORD MUSTANG GT", cls: "רמה 2 · מאסל אמריקאי", price: 500, reqMap: 0, style: "muscle", detail: "mustang",
       desc: "מנוע V8 רועם וכוח גולמי בישורות. נפתח אחרי 5 ניצחונות במונזה.",
       color: 0x1d5fd1, dark: 0x123a7d, css: "#1d5fd1", accent: 0xf5f0e1, num: "5",
-      top: 1.0, accel: 1.0, grip: 0.96, nitro: 0.95, show: [63, 64, 61, 57] },
+      top: 1.0, accel: 1.0, grip: 0.96, brake: 0.95, show: [63, 64, 61, 57] },
     { name: "פורשה 911 GT3", en: "PORSCHE 911 GT3", cls: "רמה 3 · GT", price: 1000, reqMap: 1, style: "gt", detail: "porsche",
       desc: "דיוק גרמני בפניות וכנף ענקית מאחור. נפתח אחרי 5 ניצחונות בסילברסטון.",
       color: 0xf5c518, dark: 0xa88408, css: "#f5c518", accent: 0x17171f, num: "911",
-      top: 1.03, accel: 1.06, grip: 1.02, nitro: 1.0, show: [71, 72, 70, 65] },
+      top: 1.03, accel: 1.06, grip: 1.02, brake: 1.02, show: [71, 72, 70, 65] },
     { name: "למבורגיני הורקאן STO", en: "LAMBORGHINI HURACÁN STO", cls: "רמה 4 · סופרקאר", price: 1750, reqMap: 2, style: "supercar", detail: "lambo",
       desc: "מפלצת איטלקית חדה כתער. נפתח אחרי 5 ניצחונות בספא.",
       color: 0x22b04b, dark: 0x146b2e, css: "#22b04b", accent: 0xff7b1c, num: "63",
-      top: 1.06, accel: 1.13, grip: 1.08, nitro: 1.08, show: [80, 82, 79, 74] },
+      top: 1.06, accel: 1.13, grip: 1.08, brake: 1.06, show: [80, 82, 79, 74] },
     { name: "פרארי לה־פרארי", en: "FERRARI LAFERRARI", cls: "רמה 5 · הייפרקאר", price: 3000, reqMap: 3, style: "hyper", detail: "ferrari",
       desc: "הייפרקאר היברידית אדומה מהמרנלו. נפתח אחרי 5 ניצחונות בג'דה.",
       color: 0xc1121f, dark: 0x78000f, css: "#c1121f", accent: 0x17171f, num: "1",
-      top: 1.09, accel: 1.2, grip: 1.14, nitro: 1.16, show: [89, 90, 88, 84] },
+      top: 1.09, accel: 1.2, grip: 1.14, brake: 1.1, show: [89, 90, 88, 84] },
     { name: "בוגאטי שירון סופר ספורט", en: "BUGATTI CHIRON SUPER SPORT", cls: "רמה 6 · המלך", price: 5000, reqMap: 4, style: "bugatti", detail: "bugatti",
       desc: "הרכב הכי מהיר במשחק: 1,600 כוחות סוס וסורג הפרסה המפורסם. נפתח אחרי 5 ניצחונות במונקו.",
       color: 0x1d4ed8, dark: 0x0b1e4b, css: "#2f6bff", accent: 0x9fd8ff, num: "16",
-      top: 1.14, accel: 1.32, grip: 1.2, nitro: 1.28, show: [100, 98, 94, 96] }
+      top: 1.14, accel: 1.32, grip: 1.2, brake: 1.16, show: [100, 98, 94, 96] }
   ];
   var profile = {
     coins: 500, xp: 0, level: 1, races: 0, wins: 0, podiums: 0,
     cleanRaces: 0, top10s: 0, jobs: 0, questClaimed: {},
     unlocked: 1, winsPerMap: [0, 0, 0, 0, 0], owned: [true, false, false, false, false, false],
-    equipped: 0, preview: 0, selectedMap: 0, bestPlace: [0, 0, 0, 0, 0]
+    equipped: 0, preview: 0, selectedMap: 0, bestPlace: [0, 0, 0, 0, 0],
+    upgrades: { engine: 0, tires: 0, brakes: 0, weight: 0 },
+    paints: [null, null, null, null, null, null],
+    career: 0, timeMedals: [0, 0, 0, 0, 0], bestTimes: [0, 0, 0, 0, 0],
+    daily: { date: "", prog: {}, claimed: {} }
   };
   var currentEntry = 0; /* stake paid for the race in progress */
   function carDef() { return CARS[profile.equipped]; }
+
+  /* ================= game modes + adaptive economy =================
+     Every mode pays on the same scale as racing: the yardstick is the
+     win profit of the best map the player owns (its entry fee, paid
+     back doubled on a win). A mode run costs a fraction of that and
+     can gross roughly 1.5-1.8x it, so no mode is a money printer and
+     none is a waste of time, whatever stage of the season you are at. */
+  function econBase() { return MAPS[Math.max(0, profile.unlocked - 1)].entry; }
+  function econ(frac) { return Math.max(5, Math.round(econBase() * frac / 5) * 5); }
+  var gameMode = "race"; /* race | career | drift | time | police | delivery */
+  var modeCtx = {};
+  var activeMapIdx = 0;
+  var lastModeStart = { mode: "race", chapter: 0 };
+  function addXP(n) {
+    profile.xp += n;
+    var leveled = false;
+    while (profile.xp >= profile.level * 300) {
+      profile.xp -= profile.level * 300; profile.level++; leveled = true;
+    }
+    return leveled;
+  }
+
+  /* career: one story across the five circuits, a named rival per
+     chapter, a target place to beat. Free entry; the prize is paid
+     once per chapter (replays pay a token), scaled to econBase(). */
+  var CAREER = [
+    { map: 0, rival: "נועם", target: 8, title: "הבכורה במונזה",
+      story: "הקבוצה נתנה לך מושב לעונה אחת. נועם, הנהג השני, כבר אמר לעיתונאים שאתה «פרויקט». סיים בעשירייה הראשונה ותוכיח שיש לך מקום כאן." },
+    { map: 0, rival: "אורי", target: 5, title: "מקדש המהירות",
+      story: "אורי חוסם בישורות כמו שוער. המאמן רוצה מקום חמישי ומעלה בפרבוליקה — בלי תירוצים ובלי לצאת מהמסלול." },
+    { map: 1, rival: "ליאם", target: 5, title: "גשם אנגלי",
+      story: "סילברסטון אפור, מגוטס–בקטס חלקלק, וליאם צוחק על הקצב שלך ברדיו. תן לו סיבה לשתוק: חמישייה ראשונה." },
+    { map: 1, rival: "יונתן", target: 3, title: "הפודיום הראשון",
+      story: "הספונסר מגיע למסלול ורוצה גביע בתמונה. יונתן עומד בינך לבין הפודיום הראשון בקריירה." },
+    { map: 2, rival: "איתן", target: 3, title: "או רוז'",
+      story: "ספא בלב היער. איתן מכיר כל אבן בראדיון וטוען שאתה תרים את הרגל מהגז. פודיום ביער הארדנים ישנה את הדעה שלו." },
+    { map: 2, rival: "עומר", target: 2, title: "ערפל על קמל",
+      story: "ערפל, ישורת ארוכה ועומר שלא מוותר על סנטימטר. מקום שני ומעלה, והקבוצה מתחילה לדבר על חוזה לשנה הבאה." },
+    { map: 3, rival: "דניאל", target: 2, title: "לילה על הים האדום",
+      story: "ג'דה בלילה, חומות קרובות ודניאל נוהג כאילו אין מחר. הישאר קרוב אליו עד הסוף — מקום שני לפחות." },
+    { map: 3, rival: "רועי", target: 1, title: "הניצחון הראשון",
+      story: "רועי מוביל את האליפות ומזלזל בך במסיבת העיתונאים. הלילה, על הטיילת, לוקחים לו את הניצחון מהידיים." },
+    { map: 4, rival: "תומר", target: 2, title: "היהלום של מונקו",
+      story: "מונקו: קזינו, מנהרה, יאכטות ואפס מקום לטעות. תומר גר כאן ומכיר כל פנייה. מקום שני כאן שווה כמו ניצחון בכל מקום אחר." },
+    { map: 4, rival: "נועם", target: 1, title: "גמר העונה",
+      story: "הכול מתנקז למרוץ האחרון, ומי מחכה לך על הגריד? נועם, שהתחיל את העונה בלגלוג. נצח במונקו וסגור את הסיפור כמו אלוף." }
+  ];
+
+  /* daily challenges: three a day, picked deterministically from the
+     date so they are the same all day, progress from every mode */
+  var DAILY_POOL = [
+    { id: "races2", type: "raceFinish", target: 2, text: "סיים 2 מרוצים", sub: "בכל מצב עם גריד: מרוץ רגיל או קריירה" },
+    { id: "podium1", type: "podium", target: 1, text: "עלה לפודיום", sub: "מקום 1–3 במרוץ רגיל או בקריירה" },
+    { id: "win1", type: "win", target: 1, text: "נצח מרוץ אחד", sub: "מקום ראשון במרוץ רגיל או בקריירה" },
+    { id: "drift3000", type: "driftScore", target: 3000, text: "צבור 3,000 נקודות דריפט", sub: "במצב דריפט, אפשר בכמה ניסיונות" },
+    { id: "drift8000", type: "driftScore", target: 8000, text: "צבור 8,000 נקודות דריפט", sub: "במצב דריפט, אפשר בכמה ניסיונות" },
+    { id: "cp8", type: "checkpoint", target: 8, text: "עבור 8 נקודות משלוח", sub: "במצב משלוחים, אפשר בכמה ניסיונות" },
+    { id: "police1", type: "policeWin", target: 1, text: "ברח מהמשטרה פעם אחת", sub: "הישרדות מלאה במרדף משטרה" },
+    { id: "medal1", type: "timeMedal", target: 1, text: "זכה במדליה נגד השעון", sub: "ארד ומעלה בכל מפה" },
+    { id: "clean1", type: "cleanRace", target: 1, text: "מרוץ נקי בלי עונש", sub: "סיים מרוץ בלי +5 שניות" },
+    { id: "career1", type: "careerChapter", target: 1, text: "עבור פרק קריירה", sub: "השלם את מטרת הפרק הבא" },
+    { id: "top200", type: "topSpeed", target: 200, text: "הגע ל־200 קמ״ש", sub: "מהירות שיא בכל מצב" },
+    { id: "delivery1", type: "deliveryDone", target: 1, text: "השלם משלוח מלא", sub: "כל נקודות המשלוח בזמן" }
+  ];
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+  function ensureDaily() {
+    var key = todayKey();
+    if (!profile.daily || profile.daily.date !== key) {
+      profile.daily = { date: key, prog: {}, claimed: {} };
+    }
+    return profile.daily;
+  }
+  function dailyChallenges() {
+    ensureDaily();
+    var key = profile.daily.date, seed = 0;
+    for (var i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
+    var pool = DAILY_POOL.slice(), out = [];
+    while (out.length < 3 && pool.length) {
+      seed = (seed * 1103515245 + 12345) >>> 0;
+      var idx = seed % pool.length;
+      var cand = pool.splice(idx, 1)[0];
+      if (out.some(function (q) { return q.type === cand.type; })) continue;
+      out.push(cand);
+    }
+    return out;
+  }
+  function dailyReward() { return econ(0.55); }
+  function dailyEvent(type, amount) {
+    ensureDaily();
+    dailyChallenges().forEach(function (q) {
+      if (q.type !== type || profile.daily.claimed[q.id]) return;
+      var cur = profile.daily.prog[q.id] || 0;
+      profile.daily.prog[q.id] = type === "topSpeed"
+        ? Math.max(cur, Math.round(amount))
+        : Math.min(q.target, cur + amount);
+    });
+  }
+
+  /* garage upgrades: five levels each, bought once, apply to every
+     car you drive. Prices are fixed coin sinks, not scaled. */
+  var UPGRADES = [
+    { id: "engine", name: "מנוע", desc: "יותר כוח: האצה חזקה יותר ומהירות סופית גבוהה יותר בכל רמה.", factor: 1.2 },
+    { id: "tires", name: "צמיגים", desc: "אחיזה טובה יותר בפניות ובדריפט מבוקר.", factor: 1.0 },
+    { id: "brakes", name: "בלמים", desc: "עצירה קצרה וחזקה יותר לפני כל פנייה.", factor: 0.8 },
+    { id: "weight", name: "הפחתת משקל", desc: "רכב קל וזריז: האצה והיגוי חד יותר.", factor: 0.9 }
+  ];
+  var UPG_COSTS = [180, 350, 600, 950, 1400];
+  function upgradeCost(u) {
+    var lvl = profile.upgrades[u.id] || 0;
+    if (lvl >= 5) return null;
+    return Math.round(UPG_COSTS[lvl] * u.factor / 10) * 10;
+  }
+  function upgFactors() {
+    var u = profile.upgrades || {};
+    return {
+      accel: 1 + (u.engine || 0) * 0.035 + (u.weight || 0) * 0.02,
+      top: 1 + (u.engine || 0) * 0.012,
+      grip: 1 + (u.tires || 0) * 0.04 + (u.weight || 0) * 0.01,
+      brake: 1 + (u.brakes || 0) * 0.07,
+      yaw: 1 + (u.weight || 0) * 0.025
+    };
+  }
+
+  /* paint shop: per-car body / accent / wheel colour, finish and
+     racing stripes. Changing a colour costs a flat fee. */
+  var PAINT_COLORS = [
+    ["#e10600", "אדום מרוץ"], ["#ff7b1c", "כתום"], ["#ffc531", "צהוב"], ["#22b04b", "ירוק"],
+    ["#0fb5a3", "טורקיז"], ["#2563eb", "כחול"], ["#1d4ed8", "כחול בוגאטי"], ["#a855f7", "סגול"],
+    ["#ec4899", "ורוד"], ["#f5f0e1", "לבן"], ["#9aa3b2", "כסף"], ["#17171f", "שחור"]
+  ];
+  function shade(hex, f) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = Math.min(255, Math.round((n >> 16 & 255) * f));
+    var g = Math.min(255, Math.round((n >> 8 & 255) * f));
+    var b = Math.min(255, Math.round((n & 255) * f));
+    return (r << 16) | (g << 8) | b;
+  }
+  function paintedDef(idx) {
+    var base = CARS[idx];
+    var paint = profile.paints && profile.paints[idx];
+    if (!paint) return base;
+    var def = Object.assign({}, base);
+    if (paint.body) {
+      def.color = parseInt(paint.body.slice(1), 16);
+      def.dark = shade(paint.body, 0.55);
+      def.css = paint.body;
+    }
+    if (paint.accent) def.accent = parseInt(paint.accent.slice(1), 16);
+    if (paint.wheel) def.wheel = parseInt(paint.wheel.slice(1), 16);
+    def.finish = paint.finish || "gloss";
+    def.stripe = !!paint.stripe;
+    return def;
+  }
   function fmtCoins(n) { return n.toLocaleString("he-IL"); }
   var COIN_SVG = '<svg class="coin-ic" viewBox="0 0 24 24" aria-hidden="true">' +
     '<circle cx="12" cy="12" r="10" fill="#ffd166" stroke="#b34a1c" stroke-width="2"/>' +
@@ -2314,10 +2587,9 @@
 
   /* ================= dom ================= */
   var el = {};
-  ["hudPlace","hudLap","hudTime","speedNum","speedFill","speedArcFill","gearBox","nitroFill","nitroBox","flash","offroad",
+  ["hudPlace","hudLap","hudTime","speedNum","speedFill","speedArcFill","gearBox","objectiveFill","objectiveBox","objectiveLabel","objectiveVal","hudPlaceLabel","hudLapLabel","hudTimeLabel","flash","offroad",
    "countdown","standings","minimap","menuOverlay","pauseOverlay","finishOverlay","finishTitle","finishSub","finishEmoji",
    "statTime","statBestLap","statTop","limitChip","limitBanner","tiltToast","finishPenalty"].forEach(function (id) { el[id] = document.getElementById(id); });
-  if (coarse) document.getElementById("nitroKey").textContent = "";
 
 
   function fmtTime(t) {
@@ -2676,7 +2948,7 @@
     trackGroup.add(posts);
 
     /* sponsor boards on the barrier, facing the track like real F1 */
-    var boardTexts = map.boards || [map.name, "מרוץ שקיעה", "ניטרו!", "F1 · " + map.en];
+    var boardTexts = map.boards || [map.name, "מרוץ שקיעה", "גז!", "F1 · " + map.en];
     var boardColors = map.boardColors || ["#e10600", "#111827", "#0b5fa5", "#111827"];
     for (var bi = 0; bi < 10; bi++) {
       (function (idx) {
@@ -2693,6 +2965,8 @@
         var dist = trackLength * (0.06 + idx * 0.1);
         var p = new THREE.Vector3();
         var fr = posOnTrack(dist, side * (BARRIER_LAT - 0.07), p);
+        if (!footprintClear(p.x, p.z, fr.tan.x, fr.tan.z, 6.5,
+            fr.right.x, fr.right.z, 0.4)) return;
         var board = new THREE.Mesh(new THREE.PlaneGeometry(13, 0.8), mat);
         board.position.set(p.x, fr.pos.y + 0.46, p.z);
         var nx = -side * fr.right.x, nz = -side * fr.right.z;
@@ -2722,20 +2996,15 @@
       g.fillText(map.name + " · " + map.en, w / 2, h / 2 - 4);
     });
     bannerTex.wrapS = bannerTex.wrapT = THREE.ClampToEdgeWrapping;
-    function clearOfTrack(pos, dist, minD) {
-      for (var i = 0; i < SAMPLES; i += 8) {
-        if (Math.abs(wrapDelta(i / SAMPLES * trackLength - dist)) < 80) continue;
-        var fp = frames[i].pos;
-        var dx = pos.x - fp.x, dz = pos.z - fp.z;
-        if (dx * dx + dz * dz < minD * minD) return false;
-      }
-      return true;
-    }
+    /* stands/pit/floodlights use footprintClear/clearRadiusAt, which
+       check the whole circuit — a 38 m grandstand whose centre is
+       clear can still hang over the next hairpin */
     var frameMat = new THREE.MeshStandardMaterial({ color: 0x3d4356, roughness: 0.65, metalness: 0.45 });
     function stand(dist, side, scale, roofColor) {
       var p = new THREE.Vector3();
       var fr = posOnTrack(dist, side * (ROAD_HALF + 15.5), p);
-      if (!clearOfTrack(p, dist, 27)) return;
+      if (!footprintClear(p.x, p.z, fr.tan.x, fr.tan.z, 19 * scale,
+          fr.right.x, fr.right.z, 7 * scale)) return;
       var group = new THREE.Group();
       var terrace = new THREE.Mesh(new THREE.BoxGeometry(36, 1.2, 11.5), frameMat);
       terrace.position.set(0, 2.6, 4.6);
@@ -2795,7 +3064,8 @@
       var dist = map.pitDist || 26, side = map.pitSide || 1;
       var p = new THREE.Vector3();
       var fr = posOnTrack(dist, side * (ROAD_HALF + 14), p);
-      if (!clearOfTrack(p, dist, 26)) return;
+      if (!footprintClear(p.x, p.z, fr.tan.x, fr.tan.z, 34,
+          fr.right.x, fr.right.z, 6.5)) return;
       var garageTex = makeTexture(1024, 192, function (g, w, h) {
         g.fillStyle = "#1d2436"; g.fillRect(0, 0, w, h);
         for (var d = 0; d < 8; d++) {
@@ -2856,7 +3126,7 @@
       var side = i % 2 ? -1 : 1;
       var p = new THREE.Vector3();
       var fr = posOnTrack(dist, side * (ROAD_HALF + 9.5), p);
-      if (!clearOfTrack(p, dist, 20)) return;
+      if (!clearRadiusAt(p, 1.6)) return;
       var group = new THREE.Group();
       var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 15, 8), frameMat);
       pole.position.y = 7.5;
@@ -2960,20 +3230,29 @@
     });
     return group;
   }
-  function placeSignAt(dist, side, lat, group, height) {
-    var p = new THREE.Vector3();
-    var fr = posOnTrack(dist, side * lat, p);
-    var gy = surfaceHeightAt(side * lat, fr.pos.y);
-    group.position.set(p.x, gy + height, p.z);
-    var target = fr.pos.clone().addScaledVector(fr.tan, -16);
-    group.lookAt(target.x, gy + height, target.z);
-    trackGroup.add(group);
+  function placeSignAt(dist, side, lat, group, height, halfW) {
+    /* try a few spots outward/along until the whole board clears every
+       part of the road; if none does, the sign is simply not placed */
+    var tries = [[0, 0], [0, 2.4], [0, 4.8], [-14, 2.4], [14, 2.4], [-14, 5], [14, 5]];
+    for (var t = 0; t < tries.length; t++) {
+      var d2 = dist + tries[t][0], lat2 = lat + tries[t][1];
+      var p = new THREE.Vector3();
+      var fr = posOnTrack(d2, side * lat2, p);
+      if (!footprintClear(p.x, p.z, fr.right.x, fr.right.z, halfW || 2,
+          fr.tan.x, fr.tan.z, 0.6)) continue;
+      var gy = surfaceHeightAt(side * lat2, fr.pos.y);
+      group.position.set(p.x, gy + height, p.z);
+      var target = fr.pos.clone().addScaledVector(fr.tan, -16);
+      group.lookAt(target.x, gy + height, target.z);
+      trackGroup.add(group);
+      return;
+    }
   }
   function addCornerSigns(map) {
     (map.signs || []).forEach(function (sg) {
       var dist = distNear(sg.at[0], sg.at[1]);
-      placeSignAt(dist - 6, sg.side, BARRIER_LAT + 1.7,
-        signBoard(sg.text, sg.sub, map.accent || "#e10600", 8.8, 2.1), 2.6);
+      placeSignAt(dist - 6, sg.side, BARRIER_LAT + 2.2,
+        signBoard(sg.text, sg.sub, map.accent || "#e10600", 8.8, 2.1), 2.6, 4.4);
       if (sg.brake) {
         [[58, "100"], [30, "50"]].forEach(function (bm) {
           var tex = makeTexture(128, 128, function (g, w, h) {
@@ -2997,7 +3276,7 @@
             new THREE.MeshStandardMaterial({ color: 0x39415a, roughness: 0.5, metalness: 0.7 }));
           post.position.y = -1.3;
           grp.add(post);
-          placeSignAt(dist - bm[0], sg.side, BARRIER_LAT + 0.9, grp, 1.55);
+          placeSignAt(dist - bm[0], sg.side, BARRIER_LAT + 1.4, grp, 1.55, 0.9);
         });
       }
     });
@@ -3052,9 +3331,12 @@
       });
       for (var i = 0; i < 30; i++) {
         var ang = i / 30 * Math.PI * 2 + Math.sin(i * 5.1) * 0.1;
-        var dist = 430 + ((i * 137) % 230);
+        var hillR = 125 + ((i * 53) % 95);
+        /* centre far enough that the cone's skirt never reaches the
+           track (the circuit spans ~265 m from this centre) */
+        var dist = 340 + hillR + ((i * 137) % 170);
         var hh = 52 + ((i * 89) % 66);
-        var hill = new THREE.Mesh(new THREE.ConeGeometry(125 + ((i * 53) % 95), hh, 8), hillMats[i % 3]);
+        var hill = new THREE.Mesh(new THREE.ConeGeometry(hillR, hh, 8), hillMats[i % 3]);
         hill.position.set(20 + Math.cos(ang) * dist, hh / 2 - 6, 25 + Math.sin(ang) * dist);
         hill.rotation.y = i * 1.7;
         trackGroup.add(hill);
@@ -3082,8 +3364,8 @@
       triMat.userData.own = true;
       var tri = new THREE.Mesh(new THREE.PlaneGeometry(17, 4.2), triMat);
       var tp = new THREE.Vector3();
-      var tfr = posOnTrack(distNear(-208, -14), -(BARRIER_LAT + 2.2), tp);
-      tri.position.set(tp.x, surfaceHeightAt(-(BARRIER_LAT + 2.2), tfr.pos.y) + 4.6, tp.z);
+      var tfr = posOnTrack(distNear(-208, -14), -(BARRIER_LAT + 6.5), tp);
+      tri.position.set(tp.x, surfaceHeightAt(-(BARRIER_LAT + 6.5), tfr.pos.y) + 4.6, tp.z);
       var tTarget = tfr.pos.clone().addScaledVector(tfr.tan, -14);
       tri.lookAt(tTarget.x, tri.position.y, tTarget.z);
       trackGroup.add(tri);
@@ -3133,6 +3415,7 @@
       for (var bi = 0; bi < 48; bi++) {
         var bx = 128 + ((bi * 53) % 165), bz = -410 + bi * 17.4 + ((bi * 29) % 13);
         var bw = 17 + ((bi * 37) % 24), bh = 20 + ((bi * 61) % 46), bd = 17 + ((bi * 41) % 20);
+        if (trackDistAt(bx, bz) <= ROAD_HALF + 1.25 + Math.max(bw, bd) * 0.72) continue;
         var tower = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), skyMat);
         tower.position.set(bx, bh / 2 - 0.4, bz);
         trackGroup.add(tower);
@@ -3267,8 +3550,15 @@
       }
       /* the Casino, above Casino Square */
       var casinoDist = distNear(49, -87);
-      var cp = new THREE.Vector3();
-      var cfr = posOnTrack(casinoDist, ROAD_HALF + 19, cp);
+      var cp = new THREE.Vector3(), cfr = null, casinoLat = 0;
+      [19, 27, 36].forEach(function (extra) {
+        if (cfr) return;
+        var cf = posOnTrack(casinoDist, ROAD_HALF + extra, cp);
+        if (footprintClear(cp.x, cp.z, cf.tan.x, cf.tan.z, 18, cf.right.x, cf.right.z, 7.5)) {
+          cfr = cf; casinoLat = ROAD_HALF + extra;
+        }
+      });
+      if (!cfr) return;
       var casino = new THREE.Group();
       var facadeTex = makeTexture(512, 192, function (g, w, h) {
         g.fillStyle = "#e8dcc4"; g.fillRect(0, 0, w, h);
@@ -3318,7 +3608,7 @@
       casinoSign.rotation.y = Math.PI;
       casino.add(casinoSign);
       casino.position.copy(cp);
-      casino.position.y = surfaceHeightAt(ROAD_HALF + 19, cfr.pos.y) - 0.1;
+      casino.position.y = surfaceHeightAt(casinoLat, cfr.pos.y) - 0.1;
       var cLook = frameAt(casinoDist).pos;
       casino.lookAt(cLook.x, casino.position.y, cLook.z);
       trackGroup.add(casino);
@@ -3485,7 +3775,7 @@
     groundMat.userData.own = true;
     (function terrainShoulders() {
       var rh = ROAD_HALF;
-      var profile = [-38, -28, -20, -15, -(rh + 6), -(rh + 3.25), -(rh + 0.6), rh + 0.6, rh + 3.25, rh + 6, 15, 20, 28, 38];
+      var profile = [-34, -26, -20, -15, -(rh + 6), -(rh + 3.25), -(rh + 0.6), rh + 0.6, rh + 3.25, rh + 6, 15, 20, 26, 34];
       var pos = [], uv = [], idx = [];
       for (var i2 = 0; i2 <= SAMPLES; i2++) {
         var fr = frames[i2 % SAMPLES];
@@ -3496,6 +3786,21 @@
           var py = Math.abs(lat) <= ROAD_HALF + 1.1
             ? fr.pos.y - 0.08
             : surfaceHeightAt(lat, fr.pos.y) - 0.04;
+          if (Math.abs(lat) > ROAD_HALF + 3.25) {
+            /* where the shoulder ribbon crosses another part of the
+               circuit (hairpins), tuck it under that road instead of
+               paving over it */
+            var nearD = Infinity, nearY = 0;
+            for (var nf = 0; nf < SAMPLES; nf += 3) {
+              var fp2 = frames[nf].pos;
+              var ndx = px - fp2.x, ndz = pz - fp2.z;
+              var nd = ndx * ndx + ndz * ndz;
+              if (nd < nearD) { nearD = nd; nearY = fp2.y; }
+            }
+            if (nearD < (ROAD_HALF + 1.6) * (ROAD_HALF + 1.6)) {
+              py = Math.min(py, nearY - 0.14);
+            }
+          }
           pos.push(px, py, pz);
           uv.push(lat / 1440, dist / 1440);
         });
@@ -3614,11 +3919,18 @@
         post.position.set(x, 4.3, 7.6);
         group.add(post);
       });
-      var p = new THREE.Vector3();
-      var fr = posOnTrack(46, -(ROAD_HALF + 15), p);
+      var p = new THREE.Vector3(), fr = null, gDist = 46, gSide = -1, placed = false;
+      [[46, -1], [46, 1], [110, -1], [110, 1], [-40, -1], [-40, 1]].forEach(function (cand) {
+        if (placed) return;
+        var cf = posOnTrack(cand[0], cand[1] * (ROAD_HALF + 15), p);
+        if (footprintClear(p.x, p.z, cf.tan.x, cf.tan.z, 18, cf.right.x, cf.right.z, 6)) {
+          fr = cf; gDist = cand[0]; gSide = cand[1]; placed = true;
+        }
+      });
+      if (!placed) return;
       group.position.copy(p);
-      group.position.y = surfaceHeightAt(-(ROAD_HALF + 15), fr.pos.y) - 0.1;
-      var look = frameAt(46).pos;
+      group.position.y = surfaceHeightAt(gSide * (ROAD_HALF + 15), fr.pos.y) - 0.1;
+      var look = frameAt(gDist).pos;
       group.lookAt(look.x, group.position.y, look.z);
       trackGroup.add(group);
     })();
@@ -3660,7 +3972,7 @@
     })();
 
     /* roadside props (instanced), themed per circuit */
-    function scatter(count, minOff, maxOff, seed) {
+    function scatter(count, minOff, maxOff, seed, radius) {
       var out = [];
       for (var i6 = 0; i6 < count; i6++) {
         var d = (i6 + 0.5) / count * trackLength + Math.sin(i6 * seed) * 14;
@@ -3668,7 +3980,7 @@
         var off = side * (minOff + ((i6 * 37) % 100) / 100 * (maxOff - minOff));
         var p = new THREE.Vector3();
         var fr = posOnTrack(d, off, p);
-        if (!clearOfTrackAt(p, d, ROAD_HALF + 3.5)) continue;
+        if (!clearRadiusAt(p, radius || 2.5)) continue;
         p.y = surfaceHeightAt(off, fr.pos.y) - 0.08;
         out.push({ pos: p, rot: (i6 * 2.399) % (Math.PI * 2), scale: 0.8 + ((i6 * 29) % 50) / 90 });
       }
@@ -3719,7 +4031,7 @@
           m.userData.own = true;
           return m;
         });
-      var buildings = scatter(96, ROAD_HALF + 12.5, ROAD_HALF + 36, 4.3);
+      var buildings = scatter(110, ROAD_HALF + 12.5, ROAD_HALF + 38, 4.3, 11.5);
       registerColliders(buildings, 5.2);
       var perFacade = [[], [], [], []];
       buildings.forEach(function (b, bi2) { perFacade[bi2 % 4].push(b); });
@@ -3755,7 +4067,7 @@
       glowMesh.castShadow = false;
     } else if (theme.prop === "corniche") {
       /* Jeddah: palms between the walls and street lamps both sides */
-      var palms = scatter(64, ROAD_HALF + 5.5, ROAD_HALF + 15, 3.7);
+      var palms = scatter(64, ROAD_HALF + 5.5, ROAD_HALF + 15, 3.7, 3.6);
       registerColliders(palms, 0.5);
       instanced(new THREE.CylinderGeometry(0.15, 0.26, 5.8, 7),
         new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: 1 }),
@@ -3789,7 +4101,7 @@
       jGlow.castShadow = false;
     } else {
       var isPine = theme.prop === "pine";
-      var trees = scatter(isPine ? 185 : 88, ROAD_HALF + 5.5, ROAD_HALF + (isPine ? 52 : 30), 3.1);
+      var trees = scatter(isPine ? 210 : 96, ROAD_HALF + 5.5, ROAD_HALF + (isPine ? 54 : 32), 3.1, isPine ? 2.9 : 2.6);
       registerColliders(trees, 0.55);
       instanced(new THREE.CylinderGeometry(0.17, 0.32, 4.6, 7),
         new THREE.MeshStandardMaterial({ color: 0x5e4028, roughness: 1 }),
@@ -3811,7 +4123,7 @@
             dummy.position.z -= Math.sin(item.rot) * 0.9 * item.scale;
           });
       }
-      var rockItems = scatter(isPine ? 22 : 46, ROAD_HALF + 5, ROAD_HALF + 26, 8.3);
+      var rockItems = scatter(isPine ? 22 : 46, ROAD_HALF + 5, ROAD_HALF + 26, 8.3, 1.5);
       registerColliders(rockItems, 1.05);
       instanced(new THREE.DodecahedronGeometry(1.05, 0),
         new THREE.MeshStandardMaterial({ color: 0x7a7568, roughness: 1, flatShading: true }),
@@ -3844,7 +4156,7 @@
 
     /* billboards */
     (function billboards() {
-      var texts = map.boards || [map.name, "ניטרו!", map.en, "גז!"];
+      var texts = map.boards || [map.name, "גז!", map.en, "גז!"];
       texts.forEach(function (txt, i10) {
         var tex = makeTexture(512, 192, function (g, w, h) {
           var grad = g.createLinearGradient(0, 0, w, h);
@@ -3873,10 +4185,17 @@
         group.add(face);
         var d = trackLength * (0.16 + i10 * 0.24);
         var side = i10 % 2 ? 1 : -1;
-        var p = new THREE.Vector3();
-        var fr = posOnTrack(d, side * (ROAD_HALF + 7.5), p);
+        var p = new THREE.Vector3(), fr = null, bLat = ROAD_HALF + 9, placedB = false;
+        [[0, 9], [0, 12], [40, 9], [-40, 9], [80, 11], [-80, 11]].forEach(function (cand) {
+          if (placedB) return;
+          var cf = posOnTrack(d + cand[0], side * (ROAD_HALF + cand[1]), p);
+          if (footprintClear(p.x, p.z, cf.right.x, cf.right.z, 4.4, cf.tan.x, cf.tan.z, 0.7)) {
+            fr = cf; bLat = ROAD_HALF + cand[1]; placedB = true;
+          }
+        });
+        if (!placedB) return;
         group.position.copy(p);
-        group.position.y = surfaceHeightAt(side * (ROAD_HALF + 7.5), fr.pos.y) - 0.05;
+        group.position.y = surfaceHeightAt(side * bLat, fr.pos.y) - 0.05;
         group.lookAt(p.clone().sub(fr.tan));
         trackGroup.add(group);
       });
@@ -3923,11 +4242,16 @@
     car.add(body);
     /* lite = bot cars: same silhouette, cheaper materials and no tiny
        trim, so a 20-car grid stays smooth on a phone */
+    var finish = def.finish || "gloss";
     var paint = lite
-      ? new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.34, metalness: 0.18 })
+      ? new THREE.MeshStandardMaterial({ color: def.color,
+          roughness: finish === "matte" ? 0.72 : finish === "metal" ? 0.22 : 0.34,
+          metalness: finish === "metal" ? 0.85 : 0.18 })
       : new THREE.MeshPhysicalMaterial({
-          color: def.color, roughness: 0.3, metalness: 0.18,
-          clearcoat: 0.9, clearcoatRoughness: 0.2
+          color: def.color,
+          roughness: finish === "matte" ? 0.68 : finish === "metal" ? 0.2 : 0.3,
+          metalness: finish === "metal" ? 0.85 : 0.18,
+          clearcoat: finish === "matte" ? 0.05 : 0.9, clearcoatRoughness: 0.2
         });
     var paintDark = lite
       ? new THREE.MeshStandardMaterial({ color: def.dark, roughness: 0.42, metalness: 0.15 })
@@ -4063,6 +4387,14 @@
       box(0.4, 0.13, 0.06, glass, 0, 0.97, -0.03, -0.25);         /* visor */
     }
 
+    if (def.stripe && style !== "muscle" && style !== "formula") {
+      [-0.3, 0.3].forEach(function (x) {
+        box(0.4, 0.04, 1.65, accent, x, (P.roofY || 1.3) - 0.52, 1.32, 0.1);
+        box(0.4, 0.04, 1.02, accent, x, P.roofY + 0.05, P.roofZ, 0.02);
+        box(0.4, 0.04, 0.9, accent, x, (P.roofY || 1.3) - 0.42, -1.8, -0.03);
+      });
+    }
+
     /* nose: grille, splitter / front wing, headlights */
     if (style === "formula") {
       box(2.14, 0.07, 0.62, carbon, 0, 0.13, 2.42);
@@ -4118,7 +4450,7 @@
       });
     }
 
-    /* tail: light bar, diffuser, exhausts + nitro flames */
+    /* tail: light bar, diffuser and exhausts */
     var tailMat = new THREE.MeshStandardMaterial({
       color: 0x7a0a18, emissive: 0xd90429, emissiveIntensity: 0.9, roughness: 0.3
     });
@@ -4144,24 +4476,11 @@
       box(P.width - 0.26, 0.17, 0.09, tailMat, 0, style === "muscle" ? 0.86 : 0.8, -2.32);
     }
     box(style === "formula" ? 1.5 : 1.6, 0.34, 0.16, carbon, 0, 0.28, -2.3);
-    var flames = [];
     (style === "formula" ? [0] : style === "bugatti" ? [-0.58, -0.32, 0.32, 0.58] : [-0.48, 0.48]).forEach(function (x) {
       var pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.3, 14), chrome);
       pipe.rotation.x = Math.PI / 2;
       pipe.position.set(x, style === "formula" ? 0.66 : 0.3, -2.4);
       body.add(pipe);
-      var flame = new THREE.Mesh(
-        new THREE.ConeGeometry(0.13, 1.15, 12),
-        new THREE.MeshBasicMaterial({
-          color: 0x38e1ff, transparent: true, opacity: 0.85,
-          blending: THREE.AdditiveBlending, depthWrite: false
-        })
-      );
-      flame.rotation.x = -Math.PI / 2;
-      flame.position.set(x, style === "formula" ? 0.66 : 0.3, -3.07);
-      flame.visible = false;
-      body.add(flame);
-      flames.push(flame);
     });
 
     /* rear wing per style */
@@ -4217,7 +4536,9 @@
     /* wheels: exposed and wide on the formula car */
     var tireMat = new THREE.MeshStandardMaterial({ color: 0x121218, roughness: 0.92 });
     var rimMat = new THREE.MeshStandardMaterial({
-      color: style === "bugatti" ? 0x9db4d8 : style === "hyper" ? 0xffd166 : 0xe2e7f2, roughness: 0.3, metalness: 0.35
+      color: def.wheel != null ? def.wheel
+        : style === "bugatti" ? 0x9db4d8 : style === "hyper" ? 0xffd166 : 0xe2e7f2,
+      roughness: 0.3, metalness: 0.35
     });
     var brakeMat = new THREE.MeshStandardMaterial({ color: 0xb8c0d4, roughness: 0.4, metalness: 0.4 });
     var wheels = [], frontPivots = [];
@@ -4304,7 +4625,7 @@
       }
     }
 
-    car.userData = { body: body, wheels: wheels, frontPivots: frontPivots, tailMat: tailMat, flames: flames };
+    car.userData = { body: body, wheels: wheels, frontPivots: frontPivots, tailMat: tailMat };
     return car;
   }
 
@@ -4349,7 +4670,7 @@
   /* ================= audio ================= */
   var audioCtx = null, masterGain = null, muted = false;
   var engOsc = null, engOsc2 = null, engGain = null, engFilter = null;
-  var windGain = null, skidGain = null, nitroGain = null, noiseBuf = null;
+  var windGain = null, skidGain = null, noiseBuf = null;
   function initAudio() {
     if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
     try {
@@ -4393,12 +4714,6 @@
       skidFilter.type = "bandpass"; skidFilter.frequency.value = 950; skidFilter.Q.value = 6;
       skidGain = audioCtx.createGain(); skidGain.gain.value = 0;
       skid.connect(skidFilter); skidFilter.connect(skidGain); skidGain.connect(masterGain);
-      /* nitro whoosh */
-      var nitroSrc = noiseLoop();
-      var nitroFilter = audioCtx.createBiquadFilter();
-      nitroFilter.type = "highpass"; nitroFilter.frequency.value = 1400;
-      nitroGain = audioCtx.createGain(); nitroGain.gain.value = 0;
-      nitroSrc.connect(nitroFilter); nitroFilter.connect(nitroGain); nitroGain.connect(masterGain);
     } catch (e) { audioCtx = null; }
   }
   function beep(freq, dur, vol, type) {
@@ -4465,7 +4780,7 @@
       laneBias: ((i * 37) % 11 - 5) / 5 * 1.5, /* personal line preference */
       accelRate: 11.6 - i * 0.13, corner: 1 - i * 0.0022,
       speed: 0, factor: 0.9, laneTimer: 3 + i, finished: false, braking: false,
-      headingOff: 0, spin: 0, launchT: 0, boostT: 0, boostCd: 5 + i * 3, gridLat: 0,
+      headingOff: 0, spin: 0, launchT: 0, gridLat: 0,
       pos: new THREE.Vector3(), pairCd: 0
     };
   });
@@ -4491,8 +4806,38 @@
   podiumRing.rotation.x = Math.PI / 2; podiumRing.position.y = 0.23;
   podium.add(podiumRing);
   scene.add(podium);
+  /* delivery checkpoint marker: a glowing ring + light pillar */
+  var cpMarker = new THREE.Group();
+  var cpRing = new THREE.Mesh(new THREE.TorusGeometry(4.6, 0.32, 10, 40),
+    new THREE.MeshBasicMaterial({ color: 0xffc531, transparent: true, opacity: 0.92 }));
+  cpRing.position.y = 4.6;
+  cpMarker.add(cpRing);
+  var cpBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.9, 26, 10, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xffc531, transparent: true, opacity: 0.2,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  cpBeam.position.y = 13;
+  cpMarker.add(cpBeam);
+  cpMarker.visible = false;
+  scene.add(cpMarker);
+  /* police light bars on the first four bots (shown in police mode) */
+  ais.slice(0, 4).forEach(function (ai) {
+    var bar = new THREE.Group();
+    var redMat = new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff2222, emissiveIntensity: 2.4 });
+    var blueMat = new THREE.MeshStandardMaterial({ color: 0x2266ff, emissive: 0x2266ff, emissiveIntensity: 0.3 });
+    var base = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.14, 0.4),
+      new THREE.MeshStandardMaterial({ color: 0x14141c, roughness: 0.6 }));
+    bar.add(base);
+    var red = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.2, 0.36), redMat);
+    red.position.set(-0.3, 0.15, 0); bar.add(red);
+    var blue = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.2, 0.36), blueMat);
+    blue.position.set(0.3, 0.15, 0); bar.add(blue);
+    bar.position.set(0, 1.62, -0.25);
+    bar.visible = false;
+    ai.mesh.add(bar);
+    ai.policeBar = bar; ai.policeRed = redMat; ai.policeBlue = blueMat;
+  });
   var raceTime = 0, lapStart = 0, currentLap = 1, bestLap = null, topSpeedKmh = 0;
-  var nitro = 45, boosting = false, shake = 0, soundCd = 0;
+  var shake = 0, soundCd = 0;
   var finishOrder = [], playerPlace = PLAYER_SLOT + 1, finishTimer = 0, lastPlace = PLAYER_SLOT + 1;
   var countdownT = 0, countdownStep = -1, menuAngle = 0.7, camMode = 0;
   var trackWarnings = 0, penaltySeconds = 0, trackExits = 0;
@@ -4540,12 +4885,35 @@
     }
     return best / SAMPLES * trackLength;
   }
-  function clearOfTrackAt(pos, dist, minD) {
-    for (var i = 0; i < SAMPLES; i += 6) {
-      if (Math.abs(wrapDelta(i / SAMPLES * trackLength - dist)) < 70) continue;
+  /* Distance from a point to the nearest centreline point anywhere on
+     the circuit — no exclusion zone. The old check ignored the 70 m of
+     track around the placement point, which is exactly how trees and
+     buildings ended up ON the road at hairpins (Spa, Monaco), where
+     the track folds back on itself within that window. */
+  function trackDistAt(x, z) {
+    var best = Infinity;
+    for (var i = 0; i < SAMPLES; i += 2) {
       var fp = frames[i].pos;
-      var dx = pos.x - fp.x, dz = pos.z - fp.z;
-      if (dx * dx + dz * dz < minD * minD) return false;
+      var dx = x - fp.x, dz = z - fp.z;
+      var d = dx * dx + dz * dz;
+      if (d < best) best = d;
+    }
+    return Math.sqrt(best);
+  }
+  /* a round prop of the given radius clears the road + kerb everywhere */
+  function clearRadiusAt(pos, radius) {
+    return trackDistAt(pos.x, pos.z) > ROAD_HALF + 1.25 + radius;
+  }
+  /* a rectangular footprint (centre + two axes + half extents) clears
+     the road everywhere: sample its corners, edges and centre */
+  function footprintClear(cx, cz, ax, az, halfA, bx, bz, halfB) {
+    var need = ROAD_HALF + 1.25;
+    for (var ia = -1; ia <= 1; ia++) {
+      for (var ib = -1; ib <= 1; ib++) {
+        var x = cx + ax * halfA * ia + bx * halfB * ib;
+        var z = cz + az * halfA * ia + bz * halfB * ib;
+        if (trackDistAt(x, z) <= need) return false;
+      }
     }
     return true;
   }
@@ -4603,7 +4971,7 @@
     player.prevDist = myGrid.total;
     player.nearestIdx = Math.round(((trackLength + myGrid.total) % trackLength) / trackLength * SAMPLES) % SAMPLES;
     raceTime = 0; lapStart = 0; currentLap = 1; bestLap = null; topSpeedKmh = 0;
-    nitro = 45; boosting = false; shake = 0; soundCd = 0;
+    shake = 0; soundCd = 0;
     finishOrder = []; playerPlace = mySlot + 1; lastPlace = mySlot + 1; finishTimer = 0;
     trackWarnings = 0; penaltySeconds = 0; trackExits = 0;
     offEpisode = false; offTimer = 0; backTimer = 0; limitBannerT = 0;
@@ -4615,8 +4983,8 @@
     /* pace spread across the field: the map's fastest bot keeps its old
        pace at the front, the tail is ~8.5 points slower, everyone else
        in between — so there is always someone to race, front to back */
-    var aiTop = MAPS[profile.selectedMap].ai[2];
-    var aiBottom = MAPS[profile.selectedMap].ai[0] - 0.085;
+    var aiTop = MAPS[activeMapIdx].ai[2];
+    var aiBottom = MAPS[activeMapIdx].ai[0] - 0.085;
     ais.forEach(function (ai) { ai.mesh.visible = false; });
     activeAis.forEach(function (ai, i) {
       var slot = botSlots[i];
@@ -4627,8 +4995,7 @@
       ai.factor = aiTop - (aiTop - aiBottom) * Math.pow(ai.rank / (ais.length - 1), 1.12) +
         (Math.random() - 0.5) * 0.008;
       ai.laneTimer = 4 + i * 0.35; ai.finished = false;
-      ai.headingOff = 0; ai.spin = 0; ai.boostT = 0;
-      ai.boostCd = 5 + i * 0.55 + Math.random() * 3;
+      ai.headingOff = 0; ai.spin = 0; ai.name = ai.def.name;
       /* reaction time: front rows jump first, the tail a beat later,
          so the start stretches out instead of piling into turn 1 */
       ai.launchT = 0.12 + Math.floor(slot / 2) * 0.09 + Math.random() * 0.18;
@@ -4639,7 +5006,7 @@
     remotes.forEach(function (r) {
       var g = gridSlot(r.slot);
       r.total = g.total; r.lat = g.lat; r.latVel = 0; r.speed = 0;
-      r.finished = false; r.braking = false; r.boost = false; r.snaps = [];
+      r.finished = false; r.braking = false; r.snaps = [];
       var rfr = posOnTrack(r.total, r.lat, r.pos);
       r.pos.y = groundYAt(r.lat, rfr);
       r.heading = Math.atan2(rfr.tan.x, rfr.tan.z);
@@ -4691,6 +5058,7 @@
       if (limitBannerT <= 0) el.limitBanner.className = "";
     }
     if (state !== "racing") return;
+    if (gameMode !== "race" && gameMode !== "career") return;
     if (player.wheelsOut >= 2 && Math.abs(player.speed) > 4) {
       backTimer = 0;
       if (!offEpisode) {
@@ -4789,17 +5157,17 @@
     mmCtx.lineTo(pp[0] - dirY * 9 - dirX * 6, pp[1] + dirX * 9 - dirY * 6);
     mmCtx.lineTo(pp[0] + dirY * 9 - dirX * 6, pp[1] - dirX * 9 - dirY * 6);
     mmCtx.closePath(); mmCtx.fill();
-    mmCtx.fillStyle = CARS[profile.preview].css;
+    mmCtx.fillStyle = player.def.css || "#e63946";
     mmCtx.strokeStyle = "#fff"; mmCtx.lineWidth = 5;
     mmCtx.beginPath(); mmCtx.arc(pp[0], pp[1], 13, 0, 7); mmCtx.fill(); mmCtx.stroke();
   }
 
     /* ================= input ================= */
-  var keys = { left: false, right: false, gas: false, brake: false, boost: false };
+  var keys = { left: false, right: false, gas: false, brake: false, hand: false };
   var KEYMAP = {
     ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right",
     ArrowUp: "gas", KeyW: "gas", ArrowDown: "brake", KeyS: "brake",
-    ShiftLeft: "boost", ShiftRight: "boost", Space: "boost"
+    ShiftLeft: "hand", ShiftRight: "hand", Space: "hand"
   };
   function onInteractive(e) {
     var t = e.target;
@@ -4811,10 +5179,14 @@
     if (window.__authOpen) return; /* login screen is up: no race keys behind it */
     if (onInteractive(e) && (e.code === "Space" || e.code === "Enter")) return;
     if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; e.preventDefault(); }
+    if (e.code === "Escape") {
+      var mo = document.getElementById("modeOverlay");
+      if (mo && !mo.hidden) { mo.hidden = true; return; }
+    }
     if (e.code === "KeyP" || e.code === "Escape") togglePause();
     if (e.code === "KeyC") toggleCam();
     if (e.code === "KeyR") respawnPlayer();
-    if (e.code === "Enter" && state === "menu") startRace();
+    if (e.code === "Enter" && state === "menu") openModeSelect();
   });
   document.addEventListener("keyup", function (e) {
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
@@ -4843,7 +5215,7 @@
   document.getElementById("btnReset").addEventListener("pointerdown", function (e) {
     e.preventDefault(); initAudio(); respawnPlayer();
   });
-  bindTouch("btnGas", "gas"); bindTouch("btnBrake", "brake"); bindTouch("btnBoost", "boost");
+  bindTouch("btnGas", "gas"); bindTouch("btnBrake", "brake"); bindTouch("btnHand", "hand");
 
   /* ---- gamepad: Xbox / PlayStation / any standard pad ----
      Polled every frame in the main loop. The left stick and the analog
@@ -4853,7 +5225,7 @@
      Standard mapping: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 6 LT, 7 RT,
      8 View, 9 Menu, 12-15 d-pad, axes[0] left stick X. */
   var padIndex = -1, padName = "";
-  var padSteer = 0, padGas = 0, padBrake = 0, padBoost = false;
+  var padSteer = 0, padGas = 0, padBrake = 0, padHand = false;
   var inGas = 0, inBrake = 0; /* merged keyboard/touch + pad, 0..1 */
   var padPrev = [], padNavAt = 0, padRumbleAt = 0, padLastShake = 0;
   var padStatusEl = document.getElementById("padStatus");
@@ -4875,8 +5247,6 @@
       }
     }
     if (padTestEl) padTestEl.hidden = padIndex < 0;
-    var nk = document.getElementById("nitroKey");
-    if (nk && !coarse) nk.textContent = padIndex >= 0 ? "Shift / X" : "Shift";
   }
   function padRumble(strong, weak, ms) {
     if (padIndex < 0 || reducedMotion || !navigator.getGamepads) return;
@@ -4897,7 +5267,7 @@
     } catch (err) { /* rumble is a bonus, never a crash */ }
   }
   function padClearInputs() {
-    padSteer = 0; padGas = 0; padBrake = 0; padBoost = false; padPrev = [];
+    padSteer = 0; padGas = 0; padBrake = 0; padHand = false; padPrev = [];
   }
   function padSnapshot(gp) {
     /* the press that wakes the pad up must not count as a fresh press,
@@ -4960,6 +5330,8 @@
     }
   }
   function padBack() {
+    var mo = document.getElementById("modeOverlay");
+    if (mo && !mo.hidden) { mo.hidden = true; return; }
     if (!el.pauseOverlay.hidden) { closeSettings(); return; }
     var pit = document.getElementById("pitOverlay");
     if (pit && !pit.hidden) { document.getElementById("pitCancelBtn").click(); return; }
@@ -4995,7 +5367,7 @@
         padClearInputs(); padSnapshot(gp); setPadStatus();
       }
     }
-    if (!gp) { padSteer = 0; padGas = 0; padBrake = 0; padBoost = false; return; }
+    if (!gp) { padSteer = 0; padGas = 0; padBrake = 0; padHand = false; return; }
     var btnVal = function (i) { return gp.buttons[i] ? gp.buttons[i].value : 0; };
     var down = function (i) { return !!(gp.buttons[i] && gp.buttons[i].pressed); };
     var pressed = function (i) { return down(i) && !padPrev[i]; };
@@ -5010,7 +5382,7 @@
     var trig = function (v) { return clamp((v - 0.06) / 0.94, 0, 1); };
     padGas = Math.max(trig(btnVal(7)), inRace && down(0) ? 1 : 0);
     padBrake = Math.max(trig(btnVal(6)), inRace && down(1) ? 1 : 0);
-    padBoost = down(2) || down(5);
+    padHand = down(2) || down(5);
     inGas = Math.max(inGas, padGas);
     inBrake = Math.max(inBrake, padBrake);
     for (var b = 0; b < gp.buttons.length; b++) {
@@ -5021,7 +5393,7 @@
       if (inRace) openSettings();
       else if (!el.pauseOverlay.hidden) closeSettings();
       else if (pitOpen) padConfirm();
-      else if (state === "menu") startRace();
+      else if (state === "menu") openModeSelect();
       else if (state === "finished") document.getElementById("againBtn").click();
     }
     if (inRace) {
@@ -5044,13 +5416,13 @@
       }
       if (navDir) { padMoveFocus(navDir); padNavAt = now + 240; }
     }
-    /* rumble: impact thump, off-road buzz, boost hum */
+    /* rumble: impact thump, off-road buzz, drift buzz */
     if (state === "racing") {
       if (shake > padLastShake + 0.22) {
         padRumble(clamp(shake, 0.25, 1), clamp(shake * 0.6, 0.15, 0.7), 150);
       } else if (player.offroad && Math.abs(player.speed) > 8) {
         padRumble(0.12, 0.3, 90);
-      } else if (boosting) {
+      } else if (player.drift > 6 && Math.abs(player.speed) > 16) {
         padRumble(0.05, 0.16, 90);
       }
     }
@@ -5311,9 +5683,14 @@
       showToast("אתה בחדר אונליין — המארח מתחיל את המרוץ משם. כדי לשחק לבד, צא מהחדר קודם.");
       return;
     }
+    gameMode = "race"; modeCtx = {}; lastModeStart = { mode: "race", chapter: 0 };
+    activeMapIdx = profile.selectedMap;
     mySlot = PLAYER_SLOT;
     activeAis = ais;
     botSlots = defaultBotSlots();
+    ais.forEach(function (ai) { ai.isPolice = false; if (ai.policeBar) ai.policeBar.visible = false; });
+    cpMarker.visible = false;
+    document.getElementById("modeOverlay").hidden = true;
     var map = MAPS[profile.selectedMap];
     if (profile.selectedMap >= profile.unlocked) {
       showToast("המפה עוד לא שלך — קונים אותה במסך המפות ב" + fmtCoins(map.price) + " מטבעות.");
@@ -5391,18 +5768,23 @@
   document.getElementById("settingsBtn").addEventListener("click", function () {
     if (!el.pauseOverlay.hidden) closeSettings(); else openSettings();
   });
-  document.getElementById("startBtn").addEventListener("click", startRace);
-  document.getElementById("againBtn").addEventListener("click", function () {
-    if (net.phase === "finished") backToRoom();
-    else startRace();
-  });
-  document.getElementById("restartBtn1").addEventListener("click", startRace);
+  document.getElementById("startBtn").addEventListener("click", function () { initAudio(); openModeSelect(); });
+  document.getElementById("againBtn").addEventListener("click", restartCurrent);
+  document.getElementById("restartBtn1").addEventListener("click", restartCurrent);
   document.getElementById("resumeBtn").addEventListener("click", closeSettings);
   function goLobby() {
     el.pauseOverlay.hidden = true;
     el.finishOverlay.hidden = true;
+    document.getElementById("modeOverlay").hidden = true;
     el.menuOverlay.hidden = false;
     state = "menu";
+    gameMode = "race"; modeCtx = {};
+    lastModeStart = { mode: "race", chapter: 0 };
+    activeMapIdx = profile.selectedMap;
+    mySlot = PLAYER_SLOT; activeAis = ais; botSlots = defaultBotSlots();
+    ais.forEach(function (ai) { ai.isPolice = false; if (ai.policeBar) ai.policeBar.visible = false; });
+    cpMarker.visible = false;
+    if (builtMapId !== MAPS[profile.selectedMap].id) buildTrack(MAPS[profile.selectedMap]);
     resetRace();
     updateLobby();
     setTab("home");
@@ -5429,9 +5811,339 @@
         net.phase !== "racing") togglePause();
   });
 
+
+  /* ================= mode flow ================= */
+  function medalTimes(mapIdx) {
+    /* one flying lap; gold pace per circuit, silver +8%, bronze +17% */
+    var goldAvg = [43, 40, 39, 41, 31][mapIdx];
+    var gold = trackLength / goldAvg;
+    return { gold: gold, silver: gold * 1.08, bronze: gold * 1.17 };
+  }
+  function modeEntry(mode) {
+    return mode === "drift" ? econ(0.4)
+      : mode === "police" ? econ(0.6)
+      : mode === "delivery" ? econ(0.4) : 0;
+  }
+  function startMode(mode, chapterIdx) {
+    if (window.__authOpen) return;
+    initAudio();
+    if (net.phase === "racing" || net.phase === "finished") return;
+    if (net.phase === "lobby" || net.phase === "connecting") {
+      setTab("online");
+      showToast("אתה בחדר אונליין — כדי לשחק במצבים לבד, צא מהחדר קודם.");
+      return;
+    }
+    var chapter = mode === "career" ? CAREER[chapterIdx] : null;
+    if (mode === "career" && chapterIdx > profile.career) {
+      showToast("הפרק הזה עוד נעול — קודם עוברים את הפרק הקודם.");
+      return;
+    }
+    var mapIdx = chapter ? chapter.map : profile.selectedMap;
+    var map = MAPS[mapIdx];
+    var entry = modeEntry(mode);
+    if (profile.coins < entry) {
+      showToast("אין מספיק מטבעות לכניסה (" + fmtCoins(entry) + "). יש לך " +
+        fmtCoins(profile.coins) + " — מרוץ רגיל או קריירה חינם ימלאו את הקופה.");
+      beep(220, 0.18, 0.09, "square");
+      return;
+    }
+    profile.coins -= entry;
+    currentEntry = entry;
+    gameMode = mode;
+    lastModeStart = { mode: mode, chapter: chapterIdx || 0 };
+    activeMapIdx = mapIdx;
+    if (profile.preview !== profile.equipped) {
+      profile.preview = profile.equipped;
+      swapPlayerCar(profile.equipped);
+    }
+    if (builtMapId !== map.id) buildTrack(map);
+    ais.forEach(function (ai) { ai.isPolice = false; if (ai.policeBar) ai.policeBar.visible = false; });
+    cpMarker.visible = false;
+    if (mode === "career") {
+      mySlot = PLAYER_SLOT; activeAis = ais; botSlots = defaultBotSlots();
+    } else if (mode === "police") {
+      mySlot = 4; activeAis = ais.slice(0, 4); botSlots = [7, 9, 11, 13];
+    } else {
+      mySlot = 0; activeAis = []; botSlots = [];
+    }
+    if (coarse) tryLandscapeLock();
+    if (steerMode === "tilt") enableTilt();
+    resetRace();
+    modeCtx = { entry: entry, mapIdx: mapIdx };
+    if (mode === "career") {
+      modeCtx.chapter = chapterIdx;
+      var rival = activeAis[0];
+      rival.name = chapter.rival + " ★";
+      rival.factor = Math.min(0.985, rival.factor + 0.022);
+      modeCtx.rival = rival;
+    } else if (mode === "drift") {
+      modeCtx.timeLeft = 75; modeCtx.score = 0; modeCtx.chain = 1;
+      modeCtx.chainT = 0; modeCtx.bestChain = 1;
+    } else if (mode === "time") {
+      modeCtx.finishTotal = trackLength - 6.5;
+      modeCtx.medals = medalTimes(mapIdx);
+    } else if (mode === "police") {
+      modeCtx.timeLeft = 75; modeCtx.bust = 0; modeCtx.survived = 0;
+      activeAis.forEach(function (ai, i) {
+        ai.isPolice = true;
+        ai.name = "משטרה " + (i + 1);
+        ai.policeOffset = [-1.6, 1.6, -0.6, 0.6][i];
+        ai.factor = 0.965 + i * 0.008;
+        ai.accelRate = 13.5;
+        if (ai.policeBar) ai.policeBar.visible = true;
+      });
+    } else if (mode === "delivery") {
+      modeCtx.cps = [0.13, 0.26, 0.39, 0.52, 0.65, 0.78, 0.9, 1.0].map(function (f) {
+        return f * trackLength - 6.5;
+      });
+      modeCtx.cpIdx = 0; modeCtx.timeLeft = 38;
+      placeCpMarker();
+    }
+    document.getElementById("modeOverlay").hidden = true;
+    el.menuOverlay.hidden = true;
+    el.finishOverlay.hidden = true;
+    el.pauseOverlay.hidden = true;
+    updateLobby();
+    updateHUD(true);
+    flash(mode === "career" ? "פרק " + (chapterIdx + 1) + ": " + chapter.title
+      : mode === "drift" ? "דריפט! 75 שניות"
+      : mode === "time" ? "נגד השעון · הקפה אחת"
+      : mode === "police" ? "המשטרה מאחוריך!"
+      : "משלוח! עקוב אחרי הזהב");
+    state = "countdown";
+    countdownT = 0; countdownStep = -1;
+  }
+  function placeCpMarker() {
+    if (gameMode !== "delivery" || modeCtx.cpIdx >= modeCtx.cps.length) {
+      cpMarker.visible = false; return;
+    }
+    var fr = frameAt(modeCtx.cps[modeCtx.cpIdx]);
+    cpMarker.position.copy(fr.pos);
+    cpMarker.position.y = fr.pos.y;
+    cpMarker.lookAt(fr.pos.clone().add(fr.tan));
+    cpMarker.visible = true;
+  }
+  function restartCurrent() {
+    if (net.phase === "finished") { backToRoom(); return; }
+    if (lastModeStart.mode === "race") startRace();
+    else startMode(lastModeStart.mode, lastModeStart.chapter);
+  }
+  function finishMode(emoji, title, sub, payLines, xpGain) {
+    state = "finished";
+    finishTimer = 0;
+    var leveled = addXP(xpGain || 40);
+    var questsPaid = checkQuests();
+    el.finishEmoji.textContent = emoji;
+    el.finishTitle.textContent = title;
+    el.finishSub.textContent = sub;
+    el.finishPenalty.hidden = true;
+    payLines += "<br>יתרה: <b>" + fmtCoins(profile.coins) + " מטבעות</b> · +" +
+      (xpGain || 40) + " XP" + (leveled ? " · עלית לרמה " + profile.level + "!" : "");
+    if (questsPaid.length) {
+      payLines += '<br><span class="unlock-line">משימה הושלמה: ' + questPaidText(questsPaid) + "</span>";
+    }
+    document.getElementById("finishPayout").innerHTML = payLines;
+    document.getElementById("finishPayout").hidden = false;
+    var againNames = { career: "עוד ניסיון בפרק", drift: "עוד דריפט", time: "עוד הקפה",
+      police: "עוד מרדף", delivery: "עוד משלוח" };
+    document.getElementById("againBtn").textContent =
+      (againNames[gameMode] || "עוד מרוץ") +
+      (currentEntry ? " · כניסה " + fmtCoins(currentEntry) : " · חינם");
+    currentEntry = 0;
+    cpMarker.visible = false;
+    updateLobby();
+    el.statTime.textContent = fmtTime(raceTime);
+    el.statBestLap.textContent = fmtTime(bestLap);
+    el.statTop.textContent = Math.round(topSpeedKmh);
+    fanfare();
+  }
+  function finishCareer(place) {
+    var ch = CAREER[modeCtx.chapter];
+    var passed = place <= ch.target;
+    var firstTime = passed && modeCtx.chapter === profile.career;
+    var reward = firstTime ? econ(1.25 + modeCtx.chapter * 0.06)
+      : passed ? econ(0.25) : 0;
+    profile.coins += reward;
+    profile.races++;
+    if (place === 1) profile.wins++;
+    if (place <= 3) profile.podiums++;
+    if (place <= 10) profile.top10s++;
+    if (penaltySeconds === 0) profile.cleanRaces++;
+    dailyEvent("raceFinish", 1);
+    if (place <= 3) dailyEvent("podium", 1);
+    if (place === 1) dailyEvent("win", 1);
+    if (penaltySeconds === 0) dailyEvent("cleanRace", 1);
+    dailyEvent("topSpeed", topSpeedKmh);
+    if (firstTime) {
+      profile.career = modeCtx.chapter + 1;
+      dailyEvent("careerChapter", 1);
+    }
+    var lines = "פרק " + (modeCtx.chapter + 1) + " · " + ch.title + " · המטרה: מקום " +
+      ch.target + " ומעלה · סיימת <b>מקום " + place + "</b><br>" +
+      (passed
+        ? "היריב " + ch.rival + " לא יודע מאיפה זה בא לו. פרס: <b>+" + fmtCoins(reward) + " מטבעות</b>"
+        : "הפעם " + ch.rival + " ניצח את הדו־קרב. הכניסה חינם — נסה שוב מיד.");
+    if (firstTime && profile.career < CAREER.length) {
+      lines += '<br><span class="unlock-line">נפתח פרק חדש: ' + CAREER[profile.career].title +
+        " ב" + MAPS[CAREER[profile.career].map].name + "</span>";
+    }
+    if (firstTime && profile.career >= CAREER.length) {
+      lines += '<br><span class="unlock-line">סיימת את כל הקריירה — אלוף העונה!</span>';
+    }
+    if (firstTime && profile.career < CAREER.length) {
+      lastModeStart = { mode: "career", chapter: profile.career };
+    }
+    finishMode(passed ? "🏆" : "🏁",
+      passed ? "הפרק עבר!" : "הפרק לא עבר",
+      passed ? ch.story.split(".")[0] + " — והוכחת את זה על המסלול."
+             : "מקום " + place + " מתוך 20. המטרה הייתה " + ch.target + " ומעלה.",
+      lines, passed ? 90 : 35);
+    if (firstTime && profile.career < CAREER.length) {
+      document.getElementById("againBtn").textContent =
+        "לפרק הבא: " + CAREER[profile.career].title;
+    }
+    flash(passed ? "הפרק עבר!" : "נסה שוב");
+  }
+  function finishDrift() {
+    var score = Math.round(modeCtx.score);
+    var tier = score >= 6000 ? 3 : score >= 3500 ? 2 : score >= 1500 ? 1 : 0;
+    var gross = Math.min(econ(1.7), Math.round(score / 6000 * econ(1.7) / 5) * 5);
+    profile.coins += gross;
+    dailyEvent("driftScore", score);
+    dailyEvent("topSpeed", topSpeedKmh);
+    var names = ["בלי מדליה", "ארד 🥉", "כסף 🥈", "זהב 🥇"];
+    finishMode(tier === 3 ? "🥇" : tier === 2 ? "🥈" : tier === 1 ? "🥉" : "💨",
+      fmtCoins(score) + " נקודות דריפט",
+      "שרשרת מקסימלית ×" + modeCtx.bestChain.toFixed(1) + " · " + names[tier] +
+        (tier < 3 ? " · הבאה ב־" + fmtCoins([1500, 3500, 6000][tier]) + " נקודות" : " · דריפט של אלוף!"),
+      "כניסה: <b>−" + fmtCoins(modeCtx.entry) + "</b> · פרס לפי ניקוד: <b>+" +
+        fmtCoins(gross) + "</b> · " + (gross >= modeCtx.entry ? "רווח" : "הפסד") +
+        ": <b>" + (gross >= modeCtx.entry ? "+" : "−") +
+        fmtCoins(Math.abs(gross - modeCtx.entry)) + "</b>",
+      30 + tier * 25);
+    if (gross > 0) setTimeout(coinSound, 500);
+  }
+  function finishTime() {
+    var t = raceTime, m = modeCtx.medals;
+    var medal = t <= m.gold ? 3 : t <= m.silver ? 2 : t <= m.bronze ? 1 : 0;
+    var mapIdx = modeCtx.mapIdx;
+    var prevMedal = profile.timeMedals[mapIdx] || 0;
+    var medalPay = [0, 0.6, 1.0, 1.6];
+    var reward = medal > prevMedal
+      ? econ(medalPay[medal]) - econ(medalPay[prevMedal]) : 0;
+    if (medal > prevMedal) profile.timeMedals[mapIdx] = medal;
+    var isBest = !profile.bestTimes[mapIdx] || t < profile.bestTimes[mapIdx];
+    if (isBest) profile.bestTimes[mapIdx] = Math.round(t * 10) / 10;
+    profile.coins += reward;
+    if (medal > 0) dailyEvent("timeMedal", 1);
+    dailyEvent("topSpeed", topSpeedKmh);
+    var names = ["בלי מדליה", "ארד 🥉", "כסף 🥈", "זהב 🥇"];
+    finishMode(medal === 3 ? "🥇" : medal === 2 ? "🥈" : medal === 1 ? "🥉" : "⏱️",
+      fmtTime(t) + " · " + names[medal],
+      MAPS[mapIdx].name + " · זהב " + fmtTime(m.gold) + " · כסף " + fmtTime(m.silver) +
+        " · ארד " + fmtTime(m.bronze) +
+        (isBest ? " · שיא אישי חדש!" : " · השיא שלך " + fmtTime(profile.bestTimes[mapIdx])),
+      reward > 0
+        ? "מדליה חדשה ב" + MAPS[mapIdx].name + "! פרס: <b>+" + fmtCoins(reward) + " מטבעות</b>"
+        : medal > 0
+          ? "כבר יש לך את המדליה הזו כאן — פרס מקבלים על שיפור מדליה. הזהב מחכה ב־" + fmtTime(m.gold) + "."
+          : "עוד קצת: הארד ב־" + fmtTime(m.bronze) + " ומשלם " + fmtCoins(econ(0.6)) + " מטבעות.",
+      25 + medal * 30);
+    if (reward > 0) setTimeout(coinSound, 500);
+  }
+  function finishPolice(escaped) {
+    var gross = escaped ? econ(1.8) : Math.round(modeCtx.survived / 75 * econ(0.5) / 5) * 5;
+    profile.coins += gross;
+    if (escaped) dailyEvent("policeWin", 1);
+    dailyEvent("topSpeed", topSpeedKmh);
+    finishMode(escaped ? "🚔" : "🚨",
+      escaped ? "ברחת מהמשטרה!" : "נתפסת!",
+      escaped ? "75 שניות של מרדף וארבע ניידות מאחור — ואתה חופשי."
+              : "הניידות סגרו עליך אחרי " + Math.round(modeCtx.survived) + " שניות.",
+      "כניסה: <b>−" + fmtCoins(modeCtx.entry) + "</b> · פרס: <b>+" + fmtCoins(gross) +
+        "</b> · " + (gross >= modeCtx.entry ? "רווח" : "הפסד") + ": <b>" +
+        (gross >= modeCtx.entry ? "+" : "−") + fmtCoins(Math.abs(gross - modeCtx.entry)) + "</b>",
+      escaped ? 95 : 30);
+    if (gross > 0) setTimeout(coinSound, 500);
+  }
+  function finishDelivery(done) {
+    var gross = done
+      ? Math.min(econ(1.7), econ(1.1) + Math.round(modeCtx.timeLeft) * Math.max(2, Math.round(econBase() * 0.02)))
+      : Math.round(modeCtx.cpIdx / modeCtx.cps.length * econ(0.5) / 5) * 5;
+    profile.coins += gross;
+    if (done) dailyEvent("deliveryDone", 1);
+    dailyEvent("topSpeed", topSpeedKmh);
+    finishMode(done ? "📦" : "⏰",
+      done ? "המשלוח הושלם!" : "נגמר הזמן",
+      done ? "כל 8 הנקודות בזמן, עם " + Math.ceil(modeCtx.timeLeft) + " שניות ספייר."
+           : "הגעת לנקודה " + modeCtx.cpIdx + " מתוך 8.",
+      "כניסה: <b>−" + fmtCoins(modeCtx.entry) + "</b> · פרס: <b>+" + fmtCoins(gross) +
+        "</b> · " + (gross >= modeCtx.entry ? "רווח" : "הפסד") + ": <b>" +
+        (gross >= modeCtx.entry ? "+" : "−") + fmtCoins(Math.abs(gross - modeCtx.entry)) + "</b>",
+      done ? 85 : 30);
+    if (gross > 0) setTimeout(coinSound, 500);
+  }
+  function modeTick(dt) {
+    if (gameMode === "drift") {
+      modeCtx.timeLeft -= dt;
+      var drifting = player.drift > 4.2 && Math.abs(player.speed) > 17 && !player.offroad;
+      if (drifting) {
+        modeCtx.chainT += dt;
+        modeCtx.chain = Math.min(3, 1 + modeCtx.chainT * 0.22);
+        modeCtx.bestChain = Math.max(modeCtx.bestChain, modeCtx.chain);
+        modeCtx.score += player.drift * Math.abs(player.speed) * modeCtx.chain * 0.55 * dt;
+      } else {
+        modeCtx.chainT = Math.max(0, modeCtx.chainT - dt * 1.6);
+        modeCtx.chain = Math.min(3, 1 + modeCtx.chainT * 0.22);
+      }
+      if (modeCtx.timeLeft <= 0) { modeCtx.timeLeft = 0; finishDrift(); }
+    } else if (gameMode === "time") {
+      if (player.total >= modeCtx.finishTotal) finishTime();
+    } else if (gameMode === "police") {
+      modeCtx.timeLeft -= dt;
+      modeCtx.survived += dt;
+      var closest = Infinity;
+      activeAis.forEach(function (ai) {
+        var dz = player.total - ai.total;
+        var dl = Math.abs(player.lat - ai.lat);
+        if (dz > -6 && dz < 16 && dl < 3.4) closest = Math.min(closest, Math.abs(dz) + dl);
+        if (ai.policeBar) {
+          var phase = Math.floor(performance.now() / 180 + ai.rank) % 2 === 0;
+          ai.policeRed.emissiveIntensity = phase ? 3 : 0.25;
+          ai.policeBlue.emissiveIntensity = phase ? 0.25 : 3;
+        }
+      });
+      if (closest < 11 && Math.abs(player.speed) < 46) {
+        modeCtx.bust = Math.min(100, modeCtx.bust + dt * (closest < 6 ? 26 : 15));
+      } else {
+        modeCtx.bust = Math.max(0, modeCtx.bust - dt * 11);
+      }
+      if (modeCtx.bust >= 100) finishPolice(false);
+      else if (modeCtx.timeLeft <= 0) { modeCtx.timeLeft = 0; finishPolice(true); }
+    } else if (gameMode === "delivery") {
+      modeCtx.timeLeft -= dt;
+      cpRing.rotation.z += dt * 1.6;
+      if (modeCtx.cpIdx < modeCtx.cps.length &&
+          player.total >= modeCtx.cps[modeCtx.cpIdx]) {
+        modeCtx.cpIdx++;
+        dailyEvent("checkpoint", 1);
+        if (modeCtx.cpIdx >= modeCtx.cps.length) { finishDelivery(true); return; }
+        modeCtx.timeLeft += 13;
+        flash("נקודה " + modeCtx.cpIdx + "/8 · +13 שניות");
+        beep(990, 0.14, 0.09, "triangle");
+        coinSound();
+        placeCpMarker();
+      }
+      if (modeCtx.timeLeft <= 0 && state === "racing") {
+        modeCtx.timeLeft = 0; finishDelivery(false);
+      }
+    }
+  }
+
   function finishRace() {
     finishOrder.push("player");
     playerPlace = finishOrder.length;
+    if (gameMode === "career") { finishCareer(playerPlace); return; }
     state = "finished";
     finishTimer = 0;
     el.finishEmoji.textContent = playerPlace === 1 ? "🏆" : playerPlace === 2 ? "🥈" : playerPlace === 3 ? "🥉" : "🏁";
@@ -5459,7 +6171,7 @@
     if (playerPlace <= 3) profile.podiums++;
     if (playerPlace <= 10) profile.top10s++;
     if (penaltySeconds === 0) profile.cleanRaces++;
-    var mapIdx = profile.selectedMap;
+    var mapIdx = activeMapIdx;
     if (playerPlace === 1) profile.winsPerMap[mapIdx]++;
     if (!profile.bestPlace[mapIdx] || playerPlace < profile.bestPlace[mapIdx]) {
       profile.bestPlace[mapIdx] = playerPlace;
@@ -5475,6 +6187,11 @@
     /* quest rewards land with the payout, so the balance line below is
        already final; there is no free sponsor top-up any more — a broke
        player gets pointed at the pit job in the lobby instead */
+    dailyEvent("raceFinish", 1);
+    if (playerPlace <= 3) dailyEvent("podium", 1);
+    if (playerPlace === 1) dailyEvent("win", 1);
+    if (penaltySeconds === 0) dailyEvent("cleanRace", 1);
+    dailyEvent("topSpeed", topSpeedKmh);
     var questsPaid = checkQuests();
     var net = payout - currentEntry;
     var payLines = (playerPlace <= 3
@@ -5536,7 +6253,6 @@ function updateAI(dt) {
        bigger gap instead of lunging across each other into turn 1 */
     var launching = state === "racing" && raceTime < 4;
     activeAis.forEach(function (ai) {
-      ai.boostCd = Math.max(0, ai.boostCd - dt);
       if (ai.launchT > 0) ai.launchT -= dt;
       var ahead1 = frameAt(ai.total + 16 + ai.speed * 0.45);
       var ahead2 = frameAt(ai.total + 34 + ai.speed * 0.8);
@@ -5547,16 +6263,6 @@ function updateAI(dt) {
       if (state === "racing") {
         if (diff > 220) target *= 0.985;
         else if (diff < -220) target = Math.min(MAX_SPEED * (ai.factor + 0.01), target * 1.012);
-      }
-      /* bots burn nitro on straights too — boost alone won't walk away */
-      if (state === "racing" && ai.boostT <= 0 && ai.boostCd <= 0 &&
-          curvAbs < 0.0045 && ai.speed > 32 && Math.abs(ai.headingOff) < 0.25) {
-        ai.boostT = 1.0 + Math.random() * 0.7;
-        ai.boostCd = 7 + ai.rank * 0.5 + Math.random() * 6;
-      }
-      if (ai.boostT > 0) {
-        ai.boostT -= dt;
-        target = Math.min(NITRO_SPEED * 0.94, target + 8);
       }
       if (ai.finished) target = Math.min(target, MAX_SPEED * 0.5);
 
@@ -5570,6 +6276,16 @@ function updateAI(dt) {
       var lineLat = clamp(ahead1.curv * 210, -4.3, 4.3) + ai.lineOffset;
       ai.targetLat = launching ? ai.gridLat
         : clamp(lineLat, -(ROAD_HALF - 2.6), ROAD_HALF - 2.6);
+      if (gameMode === "police" && ai.isPolice && state === "racing" && !launching) {
+        /* hunt the player: aim at their lane, close the gap, then sit
+           on their bumper to fill the bust meter */
+        ai.targetLat = clamp(player.lat + (ai.policeOffset || 0),
+          -(ROAD_HALF - 2.2), ROAD_HALF - 2.2);
+        var gap = player.total - ai.total;
+        if (gap > 26) target = Math.min(MAX_SPEED * 1.0, target + 7);
+        else if (gap > 7) target = Math.min(MAX_SPEED * 0.99, target + 3.5);
+        else if (gap > -4) target = Math.max(target, Math.abs(player.speed) + 1.5);
+      }
 
       /* traffic: find the car directly ahead and any side-by-side rival */
       var ahead = null, aheadDz = 1e9, side = null, sideDlat = 0;
@@ -5617,11 +6333,10 @@ function updateAI(dt) {
       /* knocked sideways? lift off and gather it up like a real driver */
       if (Math.abs(ai.headingOff) > 0.5) {
         target = Math.min(target, Math.abs(ai.headingOff) > 0.9 ? 7 : 16);
-        ai.boostT = 0;
       }
       if (ai.launchT > 0) target = 0;
       ai.braking = ai.speed > target + 3;
-      var rate = ai.speed < target ? (ai.boostT > 0 ? 16 : ai.accelRate) : 30;
+      var rate = ai.speed < target ? ai.accelRate : 30;
       if (launching && ai.speed < target) rate = Math.min(rate, 7.5 + raceTime * 1.6);
       ai.speed += clamp(target - ai.speed, -rate * dt, rate * dt);
       ai.speed = Math.max(-4, ai.speed);
@@ -5646,7 +6361,8 @@ function updateAI(dt) {
         ai.spin *= 0.4;
       }
 
-      if (!ai.finished && ai.total >= RACE_DIST && state === "racing") {
+      if (!ai.finished && ai.total >= RACE_DIST && state === "racing" &&
+          (gameMode === "race" || gameMode === "career")) {
         ai.finished = true; finishOrder.push(ai);
       }
       placeAI(ai, dt);
@@ -5656,10 +6372,6 @@ function updateAI(dt) {
       var u = ai.mesh.userData;
       u.tailMat.emissiveIntensity = ai.braking ? 2.8 : 0.9;
       u.body.rotation.z = clamp(-ai.latVel * 0.012 - ahead1.curv * ai.speed * 0.04, -0.07, 0.07);
-      u.flames.forEach(function (f) {
-        f.visible = ai.boostT > 0;
-        if (ai.boostT > 0) f.scale.set(1, 0.8 + Math.random() * 0.55, 1);
-      });
     });
   }
 
@@ -5838,9 +6550,11 @@ function updateAI(dt) {
     /* steering only ever comes from the player — no auto-turn, no assist */
     if (Math.abs(fSpeed) > 0.4) {
       var sp = Math.abs(fSpeed);
+      var handNow = racing && (keys.hand || padHand) && fSpeed > 6;
       var yawRate = effSteer * 1.68 * (sp / (sp + 9)) *
         (1 - clamp(sp / MAX_SPEED, 0, 1) * 0.34) *
-        (1 - player.offFrac * 0.28); /* sand bites the steering too */
+        (1 - player.offFrac * 0.28) * upgFactors().yaw *
+        (handNow ? 1.4 : 1); /* sand bites the steering too */
       player.heading -= yawRate * dt * (fSpeed < 0 ? -1 : 1);
       fwd = forwardOf(player.heading, new THREE.Vector3());
       right.set(-Math.cos(player.heading), 0, Math.sin(player.heading));
@@ -5859,34 +6573,28 @@ function updateAI(dt) {
     player.drift = Math.abs(latSpeed);
 
     /* tyre grip follows how many wheels are actually off the asphalt */
-    var grip = lerp(7.6, 2.1, player.offFrac) * carDef().grip;
-    if (racing && inBrake > 0.25 && inGas > 0.25) grip = 3.2;
+    var upg = upgFactors();
+    var grip = lerp(7.6, 2.1, player.offFrac) * carDef().grip * upg.grip;
+    if (racing && (keys.hand || padHand) && fSpeed > 6) grip = 2.4; /* handbrake: rear steps out */
+    else if (racing && inBrake > 0.25 && inGas > 0.25) grip = 3.2;
     else if (racing && inBrake > 0.25 && Math.abs(player.steerInput) > 0.6 && fSpeed > 26) grip = 3.8;
     var latKill = latSpeed * (1 - Math.exp(-grip * dt));
     player.vel.x -= right.x * latKill;
     player.vel.z -= right.z * latKill;
 
-    boosting = false;
     var accel = 0;
     /* analog pedals: a half-pressed trigger gives half the push */
     if (racing && inGas > 0.02) {
-      accel += (fSpeed < 0 ? 30 : 15.5 * carDef().accel * Math.max(0.12, 1 - fSpeed / (MAX_SPEED * carDef().top * 1.18))) * inGas;
+      accel += (fSpeed < 0 ? 30 : 15.5 * carDef().accel * upg.accel * Math.max(0.12, 1 - fSpeed / (MAX_SPEED * carDef().top * upg.top * 1.18))) * inGas;
     }
     if (racing && inBrake > 0.02) {
-      accel += (fSpeed > 1 ? -36 : (fSpeed > -13 ? -13 : 0)) * inBrake;
+      accel += (fSpeed > 1 ? -36 * carDef().brake * upg.brake : (fSpeed > -13 ? -13 : 0)) * inBrake;
     }
     if (inGas < 0.05 && inBrake < 0.05) accel -= Math.sign(fSpeed) * Math.min(Math.abs(fSpeed), 4.5 + Math.abs(fSpeed) * 0.05);
     accel -= fSpeed * Math.abs(fSpeed) * 0.00045; /* aero drag */
 
-    /* nitro: short, scarce, and only a modest top-speed gain */
-    if (racing && (keys.boost || padBoost) && nitro > 0 && fSpeed > 12) {
-      boosting = true;
-      nitro = Math.max(0, nitro - 46 / carDef().nitro * dt);
-      accel += 9.5 * carDef().accel;
-    } else if (racing) {
-      nitro = Math.min(100, nitro + (player.drift > 5.5 && fSpeed > 18 ? 8 : 2.6) * carDef().nitro * dt);
-    }
-    var cap = MAX_SPEED * carDef().top + (boosting ? 10.5 * carDef().nitro : 0);
+    if (racing && (keys.hand || padHand) && fSpeed > 3) accel -= 8.5;
+    var cap = MAX_SPEED * carDef().top * upg.top;
     if (fSpeed > cap) accel -= (fSpeed - cap) * 1.9;
     if (player.offFrac > 0 && fSpeed > 23) accel -= player.offFrac * (fSpeed - 23) * 0.85;
     if (player.offFrac > 0) accel -= player.offFrac * Math.sign(fSpeed) * Math.min(Math.abs(fSpeed), 3.5);
@@ -5979,7 +6687,7 @@ function updateAI(dt) {
     /* pitch and roll from the ground under the tyres, plus dive/squat
        and cornering lean — the car visibly works over every bump */
     var pitchTarget = -Math.atan2(frontH - rearH, 2.9) +
-      (boosting ? -0.02 : (player.braking ? 0.02 : 0));
+      (player.braking ? 0.02 : 0);
     var rollTarget = clamp(
       Math.atan2(rightH - leftH, 1.84) * 0.85 +
       player.steerVis * speedPct * 0.045 + latSpeed * 0.0035, -0.17, 0.17);
@@ -5990,10 +6698,6 @@ function updateAI(dt) {
     u.body.rotation.z = player.bodyRoll;
     u.body.position.y = clamp((player.groundY - avgH) * 0.55, -0.07, 0.09);
     u.tailMat.emissiveIntensity = player.braking ? 3 : 0.95;
-    u.flames.forEach(function (fl) {
-      fl.visible = boosting;
-      if (boosting) fl.scale.set(1, 0.8 + Math.random() * 0.55, 1);
-    });
 
     if (racing && ((player.wheelsOut >= 1 && player.offFrac > 0.25 && Math.abs(fSpeed) > 9) || player.drift > 6)) {
       var dusty = player.offroad;
@@ -6005,13 +6709,6 @@ function updateAI(dt) {
           .add(new THREE.Vector3((Math.random() - 0.5) * 2, 1.4 + Math.random() * 1.6, (Math.random() - 0.5) * 2)),
           dusty ? 0xd9a06b : 0xcfd4e6, 0.65 + Math.random() * 0.5);
       }
-    }
-    if (boosting) {
-      var bp = player.pos.clone(); bp.y += 0.32;
-      bp.addScaledVector(fwd, -2.7);
-      spawnParticle(bp, fwd.clone().multiplyScalar(-15)
-        .add(new THREE.Vector3((Math.random() - 0.5) * 1.4, Math.random() * 0.8, (Math.random() - 0.5) * 1.4)),
-        Math.random() < 0.5 ? 0x38e1ff : 0xa5f3fc, 0.4);
     }
     return near.fr;
   }
@@ -6082,29 +6779,34 @@ function updateAI(dt) {
     if (state === "racing") {
       raceTime += dt;
       topSpeedKmh = Math.max(topSpeedKmh, Math.abs(player.speed) * 3.6);
-      var place = 1 + allRacers.filter(function (r) {
-        return r !== player && r.total > player.total;
-      }).length;
-      if (place < lastPlace && raceTime > 2 && (place <= 3 || place === 5 || place === 8)) {
-        flash(place === 1 ? "מקום ראשון!" : place <= 3 ? "פודיום! מקום " + place
-          : "עקפת! מקום " + place);
-        noiseBurst(0.45, "bandpass", 700, 2600, 0.12);
-        beep(990, 0.14, 0.08, "triangle");
-      }
-      lastPlace = place;
-      var lap = clamp(Math.floor(player.total / trackLength) + 1, 1, TOTAL_LAPS);
-      if (lap !== currentLap) {
-        var lapTime = raceTime - lapStart;
-        if (bestLap == null || lapTime < bestLap) bestLap = lapTime;
-        lapStart = raceTime; currentLap = lap;
-        flash(lap === TOTAL_LAPS ? "הקפה אחרונה!" : "הקפה " + lap);
-        beep(660, 0.18, 0.1, "triangle");
-      }
-      if (player.total >= RACE_DIST) {
-        var finalLap = raceTime - lapStart;
-        if (bestLap == null || finalLap < bestLap) bestLap = finalLap;
-        if (net.phase === "racing") finishOnlineRace();
-        else finishRace();
+      var gridRace = gameMode === "race" || gameMode === "career";
+      if (gridRace) {
+        var place = 1 + allRacers.filter(function (r) {
+          return r !== player && r.total > player.total;
+        }).length;
+        if (place < lastPlace && raceTime > 2 && (place <= 3 || place === 5 || place === 8)) {
+          flash(place === 1 ? "מקום ראשון!" : place <= 3 ? "פודיום! מקום " + place
+            : "עקפת! מקום " + place);
+          noiseBurst(0.45, "bandpass", 700, 2600, 0.12);
+          beep(990, 0.14, 0.08, "triangle");
+        }
+        lastPlace = place;
+        var lap = clamp(Math.floor(player.total / trackLength) + 1, 1, TOTAL_LAPS);
+        if (lap !== currentLap) {
+          var lapTime = raceTime - lapStart;
+          if (bestLap == null || lapTime < bestLap) bestLap = lapTime;
+          lapStart = raceTime; currentLap = lap;
+          flash(lap === TOTAL_LAPS ? "הקפה אחרונה!" : "הקפה " + lap);
+          beep(660, 0.18, 0.1, "triangle");
+        }
+        if (player.total >= RACE_DIST) {
+          var finalLap = raceTime - lapStart;
+          if (bestLap == null || finalLap < bestLap) bestLap = finalLap;
+          if (net.phase === "racing") finishOnlineRace();
+          else finishRace();
+        }
+      } else {
+        modeTick(dt);
       }
     } else if (state === "finished") {
       finishTimer += dt;
@@ -6115,7 +6817,8 @@ function updateAI(dt) {
       ? (coarse ? "רחוק מהמסלול — לחץ על כפתור החזרה" : "רחוק מהמסלול — R לחזרה")
       : "שני גלגלים מחוץ למסלול!";
     el.offroad.classList.toggle("on",
-      player.offroad && state === "racing" && limitBannerT <= 0);
+      player.offroad && state === "racing" && limitBannerT <= 0 &&
+      (gameMode === "race" || gameMode === "career"));
     updateHUD(false);
   }
 
@@ -6126,19 +6829,60 @@ var lastHud = {}, standingsT = 0;
           return r !== player && r.total > player.total;
         }).length;
     var vals = { place: place + "/" + allRacers.length, lap: currentLap + "/" + TOTAL_LAPS, time: fmtTime(raceTime) };
+    var objLabel = "התקדמות מרוץ", objVal = "", objFrac = clamp(player.total / RACE_DIST, 0, 1);
+    var labels = ["מקום", "הקפה", "זמן"];
+    if (gameMode === "drift") {
+      labels = ["ניקוד", "שרשרת", "זמן נשאר"];
+      vals = { place: fmtCoins(Math.round(modeCtx.score || 0)),
+        lap: "×" + (modeCtx.chain || 1).toFixed(1),
+        time: fmtTime(Math.max(0, modeCtx.timeLeft || 0)) };
+      objLabel = "דריפט · זהב 6,000"; objVal = fmtCoins(Math.round(modeCtx.score || 0));
+      objFrac = clamp((modeCtx.score || 0) / 6000, 0, 1);
+    } else if (gameMode === "time") {
+      labels = ["מדליה", "הקפה", "זמן"];
+      var mNow = modeCtx.medals || { gold: 1, silver: 1, bronze: 1 };
+      vals = { place: raceTime <= mNow.gold ? "🥇" : raceTime <= mNow.silver ? "🥈"
+          : raceTime <= mNow.bronze ? "🥉" : "—",
+        lap: "1/1", time: fmtTime(raceTime) };
+      objLabel = "נגד השעון · זהב " + fmtTime(mNow.gold);
+      objVal = fmtTime(raceTime);
+      objFrac = clamp(player.total / (modeCtx.finishTotal || trackLength), 0, 1);
+    } else if (gameMode === "police") {
+      labels = ["נתפס", "ניידות", "לבריחה"];
+      vals = { place: Math.round(modeCtx.bust || 0) + "%", lap: "4",
+        time: fmtTime(Math.max(0, modeCtx.timeLeft || 0)) };
+      objLabel = "מד תפיסה";
+      objVal = Math.round(modeCtx.bust || 0) + "%";
+      objFrac = clamp((modeCtx.bust || 0) / 100, 0, 1);
+    } else if (gameMode === "delivery") {
+      labels = ["נקודה", "משלוח", "זמן נשאר"];
+      vals = { place: (modeCtx.cpIdx || 0) + "/8", lap: "📦",
+        time: fmtTime(Math.max(0, modeCtx.timeLeft || 0)) };
+      objLabel = "משלוח · עקוב אחרי הזהב";
+      objVal = (modeCtx.cpIdx || 0) + "/8";
+      objFrac = clamp((modeCtx.cpIdx || 0) / 8, 0, 1);
+    } else if (gameMode === "career" && CAREER[modeCtx.chapter]) {
+      objLabel = "קריירה · מטרה מקום " + CAREER[modeCtx.chapter].target + "+";
+      objVal = place + "/20";
+    }
+    if (el.hudPlaceLabel.textContent !== labels[0]) el.hudPlaceLabel.textContent = labels[0];
+    if (el.hudLapLabel.textContent !== labels[1]) el.hudLapLabel.textContent = labels[1];
+    if (el.hudTimeLabel.textContent !== labels[2]) el.hudTimeLabel.textContent = labels[2];
+    if (el.objectiveLabel.textContent !== objLabel) el.objectiveLabel.textContent = objLabel;
+    el.objectiveVal.textContent = objVal;
+    el.objectiveFill.style.width = (objFrac * 100) + "%";
+    el.objectiveBox.classList.toggle("full", objFrac > 0.92);
     if (force || vals.place !== lastHud.place) el.hudPlace.textContent = vals.place;
     if (force || vals.lap !== lastHud.lap) el.hudLap.textContent = vals.lap;
     if (force || vals.time !== lastHud.time) el.hudTime.textContent = vals.time;
     lastHud = vals;
     var kmh = state === "menu" ? 0 : Math.round(Math.abs(player.speed) * 3.6);
     el.speedNum.textContent = kmh;
-    var speedPct = clamp(kmh / ((MAX_SPEED * carDef().top + 11) * 3.6) * 100, 0, 100);
+    var speedPct = clamp(kmh / ((MAX_SPEED * carDef().top * upgFactors().top) * 3.6) * 100, 0, 100);
     el.speedFill.style.width = speedPct + "%";
     if (el.speedArcFill) el.speedArcFill.style.strokeDashoffset = String(100 - speedPct);
     el.gearBox.textContent = player.speed < -0.5 ? "R" :
       kmh < 2 ? "N" : String(clamp(1 + Math.floor(kmh / 48), 1, 6));
-    el.nitroFill.style.width = nitro + "%";
-    el.nitroBox.classList.toggle("full", nitro > 92);
     drawMinimap(force);
     var now = performance.now();
     if (force || now - standingsT > 240) {
@@ -6213,7 +6957,7 @@ function updateCamera(dt) {
       camera.lookAt(look);
     } else {
       var portrait = camera.aspect < 1;
-      var back = (portrait ? 9.4 : 6.6) + Math.abs(player.speed) * 0.024 + (boosting ? 0.5 : 0);
+      var back = (portrait ? 9.4 : 6.6) + Math.abs(player.speed) * 0.024;
       var desired2 = p.clone().addScaledVector(f, -back);
       desired2.y = p.y + (portrait ? 3.5 : 2.25) + Math.abs(player.speed) * 0.006;
       camPos.lerp(desired2, 1 - Math.exp(-dt * 9));
@@ -6230,7 +6974,7 @@ function updateCamera(dt) {
       camera.lookAt(camLook);
     }
     var baseFov = camera.aspect < 1 ? 70 : 62;
-    var targetFov = reducedMotion ? baseFov : baseFov + (Math.abs(player.speed) / NITRO_SPEED) * 6 + (boosting ? 5 : 0);
+    var targetFov = reducedMotion ? baseFov : baseFov + (Math.abs(player.speed) / TOP_REF) * 6;
     if (Math.abs(camera.fov - targetFov) > 0.05) {
       camera.fov = lerp(camera.fov, targetFov, 1 - Math.exp(-dt * 4));
       camera.updateProjectionMatrix();
@@ -6250,7 +6994,7 @@ function updateCamera(dt) {
     var gear = Math.min(4, Math.floor(load * 5));
     var rpm = 0.32 + (load * 5 - gear) * 0.68;
     if (load < 0.04) rpm = 0.3 + rev * 0.5;
-    var freq = 52 + rpm * 168 + (boosting ? 22 : 0);
+    var freq = 52 + rpm * 168;
     engOsc.frequency.setTargetAtTime(freq, t, 0.045);
     engOsc2.frequency.setTargetAtTime(freq * 0.5 + 1.5, t, 0.045);
     engFilter.frequency.setTargetAtTime(520 + load * 1900 + inGas * 350, t, 0.08);
@@ -6259,7 +7003,6 @@ function updateCamera(dt) {
     var skidding = state === "racing" && Math.abs(player.speed) > 16 &&
       (player.drift > 4.5 || (player.offroad && Math.abs(player.steerInput) > 0.4));
     skidGain.gain.setTargetAtTime(skidding ? 0.045 : 0, t, 0.07);
-    nitroGain.gain.setTargetAtTime(boosting ? 0.14 : 0, t, 0.06);
   }
 
   /* ================= lobby ================= */
@@ -6292,8 +7035,8 @@ function updateCamera(dt) {
   function swapPlayerCar(idx) {
     scene.remove(player.mesh);
     player.mesh.traverse(function (o) { if (o.geometry) o.geometry.dispose(); });
-    player.mesh = buildCar(CARS[idx]);
-    player.def = CARS[idx];
+    player.mesh = buildCar(paintedDef(idx));
+    player.def = paintedDef(idx);
     scene.add(player.mesh);
     placePlayer(0);
   }
@@ -6309,8 +7052,10 @@ function updateCamera(dt) {
       : !carReqMet(c) ? "נעול: " + profile.winsPerMap[c.reqMap] + "/5 ניצחונות ב" + MAPS[c.reqMap].name +
           " · מחיר " + fmtCoins(c.price)
       : "מחיר: " + fmtCoins(c.price) + " מטבעות";
+    var upgLvl = UPGRADES.reduce(function (sum, u) { return sum + (profile.upgrades[u.id] || 0); }, 0);
     document.getElementById("carPlateStats").textContent =
-      note + " · מהירות " + c.show[0] + " · האצה " + c.show[1] + " · אחיזה " + c.show[2];
+      note + " · מהירות " + c.show[0] + " · האצה " + c.show[1] + " · אחיזה " + c.show[2] +
+      " · בלימה " + c.show[3] + (upgLvl ? " · שיפורי מוסך: " + upgLvl + "/20" : "");
   }
   /* Illustrated card art per circuit: scenery + the real track outline
      drawn over it, so buying a map feels like unlocking a place. */
@@ -6514,6 +7259,7 @@ function updateCamera(dt) {
     profile.coins -= map.price;
     profile.unlocked = i + 1;
     profile.selectedMap = i;
+    activeMapIdx = i;
     var questsPaid = checkQuests();
     buildTrack(map);
     resetRace();
@@ -6559,6 +7305,7 @@ function updateCamera(dt) {
     }
     if (i !== profile.selectedMap) {
       profile.selectedMap = i;
+      activeMapIdx = i;
       buildTrack(MAPS[i]);
       resetRace();
     }
@@ -6571,7 +7318,7 @@ function updateCamera(dt) {
   var CAR_SILHOUETTE = '<svg viewBox="0 0 120 46" aria-hidden="true"><path d="M4 34 L14 30 Q30 27 44 18 Q56 10 74 12 Q92 14 104 26 L116 30 L116 36 L104 36 A9 9 0 0 0 86 36 L42 36 A9 9 0 0 0 24 36 L4 36 Z" fill="rgba(10,6,24,.72)"/><circle cx="33" cy="36" r="7" fill="#14141c"/><circle cx="95" cy="36" r="7" fill="#14141c"/><circle cx="33" cy="36" r="3" fill="#c9cedb"/><circle cx="95" cy="36" r="3" fill="#c9cedb"/></svg>';
   function renderCars() {
     var grid = document.getElementById("carsGrid");
-    var labels = ["מהירות", "האצה", "אחיזה", "ניטרו"];
+    var labels = ["מהירות", "האצה", "אחיזה", "בלימה"];
     grid.innerHTML = CARS.map(function (c, i) {
       var owned = profile.owned[i], equipped = i === profile.equipped;
       var reqMet = carReqMet(c);
@@ -6624,6 +7371,7 @@ function updateCamera(dt) {
       card.classList.toggle("preview", Number(card.dataset.car) === i);
     });
     updatePlate();
+    renderGarage();
   }
   function buyOrEquip(i) {
     initAudio();
@@ -6702,7 +7450,7 @@ function updateCamera(dt) {
     g.fillText(c.en, 40, 701);
     g.direction = "rtl"; g.textAlign = "left";
     g.fillStyle = "#ffc531"; g.font = "800 24px Heebo, sans-serif";
-    g.fillText("מהירות " + c.show[0] + " · האצה " + c.show[1] + " · אחיזה " + c.show[2] + " · ניטרו " + c.show[3], 40, 739);
+    g.fillText("מהירות " + c.show[0] + " · האצה " + c.show[1] + " · אחיזה " + c.show[2] + " · בלימה " + c.show[3], 40, 739);
     return cv.toDataURL("image/png");
   }
   function generateCarPhotos() {
@@ -6951,6 +7699,267 @@ function updateCamera(dt) {
   document.getElementById("pitStopBtn").addEventListener("click", pitStop);
   document.getElementById("pitClaimBtn").addEventListener("click", claimPitJob);
   document.getElementById("pitCancelBtn").addEventListener("click", closePitJob);
+
+  /* ================= mode select screen ================= */
+  var MODE_ICONS = {
+    race: '<svg viewBox="0 0 24 24"><path d="M4 3h16v11H4zM4 3h4v3.7H4zm8 0h4v3.7h-4zM8 6.7h4v3.6H8zm8 0h4v3.6h-4zM4 10.3h4V14H4zm8 0h4V14h-4zM5.5 14v7h2v-7z"/></svg>',
+    career: '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>',
+    drift: '<svg viewBox="0 0 24 24"><path d="M3 17c4-1 5-6 9-7l-1.5-2.5L17 5l1 7-3-1c-3 .5-4 4.5-8 6zM4 20h16v2H4z"/></svg>',
+    time: '<svg viewBox="0 0 24 24"><path d="M12 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm1 4h-2v6l5 3 1-1.7-4-2.4zM9 20h6v2H9z"/></svg>',
+    police: '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5zM11 7h2v5h-2zm0 7h2v2h-2z"/></svg>',
+    delivery: '<svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zm9 2.2L5.6 6.4 12 3.6l6.4 2.8zM5 8.9l6 2.7v6.3l-6-2.7zm14 0v6.3l-6 2.7v-6.3z"/></svg>'
+  };
+  function openModeSelect() {
+    if (window.__authOpen) return;
+    if (net.phase === "lobby" || net.phase === "connecting") {
+      setTab("online");
+      showToast("אתה בחדר אונליין — המארח מתחיל את המרוץ משם. כדי לשחק לבד, צא מהחדר קודם.");
+      return;
+    }
+    renderModes();
+    document.getElementById("modeOverlay").hidden = false;
+    beep(660, 0.06, 0.05);
+  }
+  function renderModes() {
+    var map = MAPS[profile.selectedMap];
+    var best = MAPS[Math.max(0, profile.unlocked - 1)];
+    document.getElementById("modeSub").innerHTML =
+      "המפה שנבחרה: <b>" + map.name + "</b> (מחליפים בלשונית המפות). " +
+      "הפרסים בכל המצבים מותאמים למפה הטובה ביותר שפתחת, " + best.name +
+      " — ניצחון שם מרוויח " + fmtCoins(econBase()) + " מטבעות, וכל מצב משלם בערך ככה.";
+    var nextCh = profile.career < CAREER.length ? CAREER[profile.career] : null;
+    var medal = profile.timeMedals[profile.selectedMap] || 0;
+    var medalNames = ["עוד אין מדליה", "ארד 🥉", "כסף 🥈", "זהב 🥇"];
+    var cards = [
+      { mode: "race", hero: true, title: "מרוץ רגיל · 20 נהגים",
+        desc: "המרוץ הקלאסי ב" + map.name + ": גריד מלא של 20, פודיום מרוויח +100% / +50% / +25% מדמי הכניסה.",
+        meta: ["כניסה " + fmtCoins(map.entry), "ניצחון +" + fmtCoins(map.entry) + " רווח"],
+        btn: "למרוץ ב" + map.name },
+      { mode: "career", title: "מצב קריירה",
+        desc: nextCh
+          ? "הפרק הבא: «" + nextCh.title + "» ב" + MAPS[nextCh.map].name + " נגד " +
+            nextCh.rival + " — מטרה מקום " + nextCh.target + " ומעלה. כל הפרקים למטה."
+          : "סיימת את כל 10 הפרקים! אפשר לשחק שוב פרקים אהובים למטה.",
+        meta: ["כניסה חינם", "פרק " + Math.min(profile.career + 1, CAREER.length) + "/" + CAREER.length,
+          nextCh ? "פרס " + fmtCoins(econ(1.25 + profile.career * 0.06)) : "אלוף העונה"],
+        btn: nextCh ? "המשך קריירה" : "לפרקים" },
+      { mode: "drift", title: "דריפט על נקודות",
+        desc: "75 שניות ב" + map.name + ": החלקה ארוכה ומהירה בונה שרשרת ניקוד. בלם יד (Shift / רווח / הכפתור) עוזר להיכנס להחלקה.",
+        meta: ["כניסה " + fmtCoins(modeEntry("drift")), "עד +" + fmtCoins(econ(1.7)) + " פרס", "זהב ב־6,000 נק׳"],
+        btn: "לדריפט" },
+      { mode: "time", title: "נגד השעון",
+        desc: "הקפה אחת נקייה ב" + map.name + " בלי יריבים. מדליות זהב/כסף/ארד, פרס על כל שיפור מדליה. " +
+          "כרגע: " + medalNames[medal] +
+          (profile.bestTimes[profile.selectedMap]
+            ? " · שיא " + fmtTime(profile.bestTimes[profile.selectedMap]) : ""),
+        meta: ["כניסה חינם", "זהב +" + fmtCoins(econ(1.6))],
+        btn: "להקפת זמן" },
+      { mode: "police", title: "מרדף משטרה",
+        desc: "ארבע ניידות על הזנב שלך ב" + map.name + ". שורדים 75 שניות בלי שמד התפיסה יתמלא — מהירות ופניות חדות מרחיקות אותן.",
+        meta: ["כניסה " + fmtCoins(modeEntry("police")), "בריחה +" + fmtCoins(econ(1.8)) + " פרס"],
+        btn: "למרדף" },
+      { mode: "delivery", title: "משלוחים",
+        desc: "8 נקודות משלוח מסומנות בזהב סביב " + map.name + ", כל נקודה מוסיפה 13 שניות. סיימת מהר? הפרס גדל.",
+        meta: ["כניסה " + fmtCoins(modeEntry("delivery")), "עד +" + fmtCoins(econ(1.7)) + " פרס"],
+        btn: "למשלוח" }
+    ];
+    document.getElementById("modeGrid").innerHTML = cards.map(function (c) {
+      return '<div class="mode-card' + (c.hero ? " hero" : "") + '">' +
+        '<span class="micon">' + MODE_ICONS[c.mode] + "</span>" +
+        "<h3>" + c.title + "</h3><p>" + c.desc + "</p>" +
+        '<div class="mode-meta">' + c.meta.map(function (m) {
+          return "<span>" + m + "</span>";
+        }).join("") + "</div>" +
+        '<button class="buy-btn mode-start" type="button" data-start-mode="' + c.mode + '">' +
+        c.btn + "</button></div>";
+    }).join("");
+    document.querySelectorAll("[data-start-mode]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var mode = btn.dataset.startMode;
+        if (mode === "race") startRace();
+        else if (mode === "career") {
+          if (profile.career < CAREER.length) startMode("career", profile.career);
+          else document.getElementById("careerList").scrollIntoView({ behavior: "smooth" });
+        } else startMode(mode);
+      });
+    });
+    document.getElementById("careerList").innerHTML = CAREER.map(function (ch, i) {
+      var done = i < profile.career, current = i === profile.career;
+      var locked = i > profile.career;
+      var reward = done ? econ(0.25) : econ(1.25 + i * 0.06);
+      return '<div class="career-card' + (done ? " done" : locked ? " locked" : "") + '">' +
+        '<div class="ch-top"><span>פרק ' + (i + 1) + " · " + MAPS[ch.map].name + "</span>" +
+        "<span>" + (done ? "✓ עבר" : locked ? "🔒 נעול" : "הפרק הבא") + "</span></div>" +
+        "<h4>" + ch.title + "</h4><p>" + ch.story + "</p>" +
+        '<div class="mode-meta"><span>יריב: ' + ch.rival + "</span>" +
+        "<span>מטרה: מקום " + ch.target + " ומעלה</span>" +
+        "<span>פרס " + fmtCoins(reward) + "</span><span>כניסה חינם</span></div>" +
+        (locked
+          ? '<button class="buy-btn mode-start locked" type="button" disabled>קודם עוברים את פרק ' + i + "</button>"
+          : '<button class="buy-btn mode-start" type="button" data-career="' + i + '">' +
+            (done ? "שחק שוב" : current ? "התחל פרק" : "התחל") + "</button>") +
+        "</div>";
+    }).join("");
+    document.querySelectorAll("[data-career]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        startMode("career", Number(btn.dataset.career));
+      });
+    });
+    var daily = ensureDaily();
+    document.getElementById("dailyList").innerHTML = dailyChallenges().map(function (q) {
+      var prog = Math.min(q.target, daily.prog[q.id] || 0);
+      var done = prog >= q.target, claimed = !!daily.claimed[q.id];
+      return '<div class="daily-card' + (done && !claimed ? " done" : "") + '">' +
+        "<b>" + q.text + "</b><small>" + q.sub + " · " +
+        fmtCoins(prog) + "/" + fmtCoins(q.target) + "</small>" +
+        '<div class="daily-bar"><div style="width:' + (prog / q.target * 100) + '%"></div></div>' +
+        (claimed
+          ? '<button class="buy-btn mode-start" type="button" disabled>הפרס התקבל ✓</button>'
+          : done
+            ? '<button class="buy-btn mode-start" type="button" data-claim-daily="' + q.id +
+              '">קבל פרס · ' + fmtCoins(dailyReward()) + " מטבעות</button>"
+            : '<button class="buy-btn mode-start locked" type="button" disabled>פרס ' +
+              fmtCoins(dailyReward()) + " מטבעות</button>") +
+        "</div>";
+    }).join("");
+    document.querySelectorAll("[data-claim-daily]").forEach(function (btn) {
+      btn.addEventListener("click", function () { claimDaily(btn.dataset.claimDaily); });
+    });
+  }
+  function claimDaily(id) {
+    var daily = ensureDaily();
+    var q = dailyChallenges().filter(function (x) { return x.id === id; })[0];
+    if (!q || daily.claimed[id] || (daily.prog[id] || 0) < q.target) return;
+    daily.claimed[id] = true;
+    profile.coins += dailyReward();
+    coinSound();
+    updateLobby();
+    renderModes();
+    showToast("אתגר יומי הושלם: " + q.text + " · +" + fmtCoins(dailyReward()) + " מטבעות!");
+  }
+  document.getElementById("modeCloseBtn").addEventListener("click", function () {
+    document.getElementById("modeOverlay").hidden = true;
+  });
+  document.getElementById("modeOverlay").addEventListener("click", function (e) {
+    if (e.target === this) this.hidden = true;
+  });
+
+  /* ================= garage: upgrades + paint ================= */
+  function renderGarage() {
+    var box = document.getElementById("garageBox");
+    if (!box) return;
+    var idx = profile.preview;
+    var car = CARS[idx];
+    var paint = profile.paints[idx] || {};
+    var owned = profile.owned[idx];
+    var upgHtml = UPGRADES.map(function (u) {
+      var lvl = profile.upgrades[u.id] || 0;
+      var cost = upgradeCost(u);
+      var pips = "";
+      for (var i = 0; i < 5; i++) pips += '<span class="' + (i < lvl ? "on" : "") + '"></span>';
+      return '<div class="upg-card"><b>' + u.name + " · רמה " + lvl + "/5</b>" +
+        "<p>" + u.desc + '</p><div class="upg-pips">' + pips + "</div>" +
+        (cost == null
+          ? '<button class="buy-btn mode-start" type="button" disabled>מקסימום ✓</button>'
+          : '<button class="buy-btn mode-start" type="button" data-upgrade="' + u.id + '">' +
+            "שדרג ל־" + (lvl + 1) + " · " + fmtCoins(cost) + " מטבעות</button>") +
+        "</div>";
+    }).join("");
+    function swatches(kind, current) {
+      return PAINT_COLORS.map(function (c) {
+        return '<button class="swatch-btn" type="button" data-paint-' + kind + '="' + c[0] +
+          '" style="background:' + c[0] + '" aria-pressed="' + (current === c[0]) +
+          '" aria-label="' + c[1] + '" title="' + c[1] + '"></button>';
+      }).join("");
+    }
+    var finishes = [["gloss", "מבריק"], ["metal", "מטאלי"], ["matte", "מט"]];
+    box.innerHTML =
+      "<h3>מוסך · שיפורים</h3>" +
+      '<p class="panel-sub">שיפורים קבועים שחלים על כל רכב שתנהג בו. חמש רמות בכל חלק.</p>' +
+      '<div class="upg-grid">' + upgHtml + "</div>" +
+      "<h3 style='margin-top:20px'>צביעה ועיצוב · " + car.name + "</h3>" +
+      '<p class="panel-sub">' + (owned
+        ? "הצבע נשמר לרכב הזה ורואים אותו מיד בלובי. החלפת צבע 100 מטבעות, גימור 80, פסים 60."
+        : "הרכב הזה עוד לא שלך — קונים אותו קודם, ואז צובעים.") + "</p>" +
+      '<div class="paint-row"><span class="paint-label">צבע גוף</span>' + swatches("body", paint.body) + "</div>" +
+      '<div class="paint-row"><span class="paint-label">צבע הדגשות ופסים</span>' + swatches("accent", paint.accent) + "</div>" +
+      '<div class="paint-row"><span class="paint-label">צבע גלגלים</span>' + swatches("wheel", paint.wheel) + "</div>" +
+      '<div class="paint-row"><span class="paint-label">גימור ופסי מרוץ</span>' +
+      finishes.map(function (f) {
+        return '<button class="finish-btn" type="button" data-finish="' + f[0] +
+          '" aria-pressed="' + ((paint.finish || "gloss") === f[0]) + '">' + f[1] + "</button>";
+      }).join("") +
+      '<button class="finish-btn" type="button" data-stripe="1" aria-pressed="' + !!paint.stripe + '">פסי מרוץ כפולים</button>' +
+      '<button class="finish-btn" type="button" data-paint-reset="1">חזרה לצבע המקורי</button></div>';
+    box.querySelectorAll("[data-upgrade]").forEach(function (btn) {
+      btn.addEventListener("click", function () { buyUpgrade(btn.dataset.upgrade); });
+    });
+    ["body", "accent", "wheel"].forEach(function (kind) {
+      box.querySelectorAll("[data-paint-" + kind + "]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setPaint(kind, btn.getAttribute("data-paint-" + kind), 100);
+        });
+      });
+    });
+    box.querySelectorAll("[data-finish]").forEach(function (btn) {
+      btn.addEventListener("click", function () { setPaint("finish", btn.dataset.finish, 80); });
+    });
+    box.querySelectorAll("[data-stripe]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cur = (profile.paints[profile.preview] || {}).stripe;
+        setPaint("stripe", !cur, 60);
+      });
+    });
+    box.querySelectorAll("[data-paint-reset]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        profile.paints[profile.preview] = null;
+        swapPlayerCar(profile.preview);
+        updateLobby();
+        showToast("הרכב חזר לצבע המקורי.");
+      });
+    });
+  }
+  function buyUpgrade(id) {
+    initAudio();
+    var u = UPGRADES.filter(function (x) { return x.id === id; })[0];
+    var cost = upgradeCost(u);
+    if (cost == null) return;
+    if (profile.coins < cost) {
+      showToast(u.name + " רמה " + ((profile.upgrades[id] || 0) + 1) + " עולה " +
+        fmtCoins(cost) + " מטבעות — חסרים לך " + fmtCoins(cost - profile.coins) + ".");
+      beep(220, 0.15, 0.08, "square");
+      return;
+    }
+    profile.coins -= cost;
+    profile.upgrades[id] = (profile.upgrades[id] || 0) + 1;
+    coinSound();
+    updateLobby();
+    showToast(u.name + " שודרג לרמה " + profile.upgrades[id] + "/5!");
+  }
+  function setPaint(kind, value, cost) {
+    initAudio();
+    var idx = profile.preview;
+    if (!profile.owned[idx]) {
+      showToast("קודם קונים את " + CARS[idx].name + ", אחר כך צובעים אותו.");
+      beep(220, 0.15, 0.08, "square");
+      return;
+    }
+    var paint = profile.paints[idx] || {};
+    if (paint[kind] === value) return;
+    if (profile.coins < cost) {
+      showToast("הצביעה עולה " + fmtCoins(cost) + " מטבעות — חסרים לך " +
+        fmtCoins(cost - profile.coins) + ".");
+      beep(220, 0.15, 0.08, "square");
+      return;
+    }
+    profile.coins -= cost;
+    paint[kind] = value;
+    profile.paints[idx] = paint;
+    swapPlayerCar(idx);
+    coinSound();
+    updateLobby();
+  }
+
   function updateLobby() {
     document.getElementById("lobbyCoins").textContent = fmtCoins(profile.coins);
     document.getElementById("lobbyLevel").textContent = profile.level;
@@ -6965,13 +7974,13 @@ function updateCamera(dt) {
     document.getElementById("playMapName").textContent =
       "רמה " + (profile.selectedMap + 1) + " · " + map.name;
     document.getElementById("playMapMeta").innerHTML =
-      map.country + " · " + map.turns + " פניות<br>כניסה <b>" + fmtCoins(map.entry) +
-      "</b> · פודיום: <b>+100% / +50% / +25%</b>";
-    document.getElementById("startBtn").innerHTML =
-      "שחק! " + COIN_SVG + " " + fmtCoins(map.entry);
+      map.country + " · " + map.turns + " פניות<br>מרוץ, קריירה, דריפט, מרדף ועוד — " +
+      "הפרסים לפי המפה הטובה שלך (" + fmtCoins(econBase()) + ")";
+    document.getElementById("startBtn").innerHTML = "שחק! בחר מצב";
     updatePlate();
     renderMaps();
     renderCars();
+    renderGarage();
     renderQuests();
     renderRescue();
   }
@@ -7600,7 +8609,7 @@ function updateCamera(dt) {
       id: entry.id, name: entry.name, def: def, mesh: mesh,
       isPlayer: false, isRemote: true, slot: slot,
       total: g.total, lat: g.lat, latVel: 0, speed: 0, heading: 0, spin: 0,
-      braking: false, boost: false, finished: false,
+      braking: false, finished: false,
       pos: new THREE.Vector3(), snaps: [], pairCd: 0
     };
   }
@@ -7611,13 +8620,12 @@ function updateCamera(dt) {
     var spin = r.speed * dt / 0.4;
     r.mesh.userData.wheels.forEach(function (w) { w.rotation.x += spin; });
     r.mesh.userData.tailMat.emissiveIntensity = r.braking ? 2.8 : 0.9;
-    r.mesh.userData.flames.forEach(function (fl) {
-      fl.visible = !!r.boost;
-      if (r.boost) fl.scale.set(1, 0.8 + Math.random() * 0.55, 1);
-    });
   }
   function beginOnlineRace(msg) {
     if (net.phase === "racing") return;
+    gameMode = "race"; modeCtx = {}; lastModeStart = { mode: "race", chapter: 0 };
+    cpMarker.visible = false;
+    ais.forEach(function (ai) { ai.isPolice = false; if (ai.policeBar) ai.policeBar.visible = false; });
     net.phase = "racing";
     net.results = {};
     net.suspects = {};
@@ -7772,7 +8780,7 @@ function updateCamera(dt) {
         x: +player.pos.x.toFixed(2), y: +player.pos.y.toFixed(2), z: +player.pos.z.toFixed(2),
         h: +player.heading.toFixed(3), total: +player.total.toFixed(2),
         lat: +player.lat.toFixed(2), sp: +player.speed.toFixed(2),
-        br: player.braking ? 1 : 0, bo: boosting ? 1 : 0
+        br: player.braking ? 1 : 0, bo: 0
       } });
     }
     /* render friends 120ms in the past, interpolated — smooth even
@@ -7791,7 +8799,7 @@ function updateCamera(dt) {
         r.pos.set(b.x + Math.sin(b.h) * b.sp * extra, b.y,
           b.z + Math.cos(b.h) * b.sp * extra);
         r.heading = b.h; r.total = b.total + b.sp * extra; r.lat = b.lat;
-        r.speed = b.sp; r.braking = b.br; r.boost = b.bo;
+        r.speed = b.sp; r.braking = b.br;
       } else {
         r.pos.set(lerp(a.x, b.x, t), lerp(a.y, b.y, t), lerp(a.z, b.z, t));
         var dh = Math.atan2(Math.sin(b.h - a.h), Math.cos(b.h - a.h));
@@ -8240,7 +9248,13 @@ function updateCamera(dt) {
         questClaimed: Object.assign({}, profile.questClaimed),
         unlocked: profile.unlocked, winsPerMap: profile.winsPerMap.slice(),
         owned: profile.owned.slice(), equipped: profile.equipped,
-        selectedMap: profile.selectedMap, bestPlace: profile.bestPlace.slice()
+        selectedMap: profile.selectedMap, bestPlace: profile.bestPlace.slice(),
+        upgrades: Object.assign({}, profile.upgrades),
+        paints: profile.paints.map(function (x) { return x ? Object.assign({}, x) : null; }),
+        career: profile.career, timeMedals: profile.timeMedals.slice(),
+        bestTimes: profile.bestTimes.slice(),
+        daily: { date: profile.daily.date, prog: Object.assign({}, profile.daily.prog),
+                 claimed: Object.assign({}, profile.daily.claimed) }
       },
       settings: { steerMode: steerMode, steerSensitivity: steerSensitivity,
                   muted: muted, camMode: camMode }
@@ -8292,6 +9306,47 @@ function updateCamera(dt) {
     if (!profile.owned[profile.equipped]) profile.equipped = 0;
     profile.preview = profile.equipped;
     profile.selectedMap = num(p.selectedMap, 0, 0, profile.unlocked - 1);
+    activeMapIdx = profile.selectedMap;
+    profile.upgrades = { engine: 0, tires: 0, brakes: 0, weight: 0 };
+    if (p.upgrades && typeof p.upgrades === "object") {
+      Object.keys(profile.upgrades).forEach(function (k) {
+        profile.upgrades[k] = num(p.upgrades[k], 0, 0, 5);
+      });
+    }
+    profile.paints = CARS.map(function (_, i) {
+      var src = Array.isArray(p.paints) ? p.paints[i] : null;
+      if (!src || typeof src !== "object") return null;
+      var out = {}, hex = /^#[0-9a-f]{6}$/i;
+      ["body", "accent", "wheel"].forEach(function (k) {
+        if (typeof src[k] === "string" && hex.test(src[k])) out[k] = src[k];
+      });
+      if (["gloss", "metal", "matte"].indexOf(src.finish) >= 0) out.finish = src.finish;
+      if (src.stripe) out.stripe = true;
+      return Object.keys(out).length ? out : null;
+    });
+    profile.career = num(p.career, 0, 0, CAREER.length);
+    profile.timeMedals = intArr(p.timeMedals, MAPS.length).map(function (v) {
+      return Math.min(3, v);
+    });
+    profile.bestTimes = MAPS.map(function (_, i) {
+      var v = Array.isArray(p.bestTimes) ? Number(p.bestTimes[i]) : 0;
+      return isFinite(v) && v > 0 && v < 3600 ? Math.round(v * 10) / 10 : 0;
+    });
+    profile.daily = { date: "", prog: {}, claimed: {} };
+    if (p.daily && typeof p.daily === "object" && p.daily.date === todayKey()) {
+      profile.daily.date = p.daily.date;
+      if (p.daily.prog && typeof p.daily.prog === "object") {
+        Object.keys(p.daily.prog).forEach(function (k) {
+          profile.daily.prog[k] = num(p.daily.prog[k], 0, 0, 1000000);
+        });
+      }
+      if (p.daily.claimed && typeof p.daily.claimed === "object") {
+        Object.keys(p.daily.claimed).forEach(function (k) {
+          if (p.daily.claimed[k]) profile.daily.claimed[k] = true;
+        });
+      }
+    }
+    ensureDaily();
     var st = (save.settings && typeof save.settings === "object") ? save.settings : {};
     if (["buttons", "wheel", "tilt"].indexOf(st.steerMode) >= 0) setSteerMode(st.steerMode, false);
     if (isFinite(Number(st.steerSensitivity))) {
@@ -8314,7 +9369,8 @@ function updateCamera(dt) {
   /* put the 3D scene in line with a freshly loaded save (car + map) */
   function authSceneSync() {
     if (state !== "menu") return;
-    if (player.def !== CARS[profile.equipped]) swapPlayerCar(profile.equipped);
+    activeMapIdx = profile.selectedMap;
+    swapPlayerCar(profile.equipped);
     if (builtMapId !== MAPS[profile.selectedMap].id) buildTrack(MAPS[profile.selectedMap]);
     resetRace();
   }
