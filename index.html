@@ -1646,7 +1646,7 @@
   }
   .pwa-btn svg { width:17px; height:17px; fill:currentColor; flex:none; }
   .pwa-btn:active { transform:translateY(2px); }
-  .pwa-btn[hidden] { display:none; }
+  .pwa-btn[hidden] { display:none !important; }
   #fullscreenBtn { background:rgba(255,255,255,.06); color:#dbe1ee; border-color:rgba(255,255,255,.28); }
   #installOverlay { z-index:90; background:rgba(4,6,12,.74);
     backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
@@ -2039,7 +2039,7 @@
         <div class="pp-meta" id="playMapMeta"></div>
         <button class="play-btn" id="startBtn">שחק!</button>
         <div class="pwa-row">
-          <button class="pwa-btn" id="installBtn" type="button">
+          <button class="pwa-btn" id="installBtn" type="button" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6l3.6-3.6L17 11.4l-5 5-5-5 1.4-1.4L12 13.6V3h0zM5 19h14v2H5z" transform="translate(0,-1)"/></svg>
             <span>התקן כאפליקציה</span>
           </button>
@@ -2175,7 +2175,7 @@
       </svg>
       <h2>סובב את הטלפון לרוחב</h2>
       <p>המשחק בנוי למסך רחב כמו מרוץ אמיתי — ככה רואים את כל המסלול, ההגה והדוושות בלי צפיפות.</p>
-      <button class="pwa-btn rotate-install" id="installBtnRotate" type="button">
+      <button class="pwa-btn rotate-install" id="installBtnRotate" type="button" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6l3.6-3.6L17 11.4l-5 5-5-5 1.4-1.4L12 13.6V3h0zM5 19h14v2H5z" transform="translate(0,-1)"/></svg>
         <span>התקן כאפליקציה — נפתחת תמיד לרוחב</span>
       </button>
@@ -2208,17 +2208,67 @@
   var fsLabel = document.getElementById("fullscreenLabel");
   var overlay = document.getElementById("installOverlay");
 
-  function isInstalled() {
-    return window.matchMedia("(display-mode: fullscreen)").matches ||
-           window.matchMedia("(display-mode: standalone)").matches ||
-           window.matchMedia("(display-mode: minimal-ui)").matches ||
-           window.navigator.standalone === true;
+  /* הצעת ההורדה/התקנה מופיעה רק בטלפון או טאבלט, ורק למי שעוד אין
+     את האפליקציה: לא במחשב, לא כשמשחקים מתוך האפליקציה עצמה
+     (PWA מותקנת או ה־APK, שרץ ב־WebView), ולא אחרי שכבר הורידו
+     או התקינו אותה מהדפדפן הזה. */
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isMobile = isAndroid || isIOS ||
+    /Mobile|Tablet|Silk|Kindle/i.test(ua) ||
+    !!(navigator.userAgentData && navigator.userAgentData.mobile === true);
+  var inAppBrowser = /FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(ua);
+  var inAndroidWebView = isAndroid && /;\s*wv\)/i.test(ua);
+  var standaloneApp = inAndroidWebView ||
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.matchMedia("(display-mode: minimal-ui)").matches ||
+    window.navigator.standalone === true;
+  /* מסך מלא כבר בטעינה = האפליקציה המותקנת נפתחה (בדפדפן צריך
+     לחיצה כדי להיכנס למסך מלא, וזה קורה רק אחרי שהסקריפט רץ) */
+  var launchedAsApp = standaloneApp ||
+    window.matchMedia("(display-mode: fullscreen)").matches;
+
+  var INSTALLED_KEY = "race-app-installed";
+  function rememberInstalled() {
+    try { localStorage.setItem(INSTALLED_KEY, "1"); } catch (err) {}
   }
+  function rememberedInstalled() {
+    try { return localStorage.getItem(INSTALLED_KEY) === "1"; }
+    catch (err) { return false; }
+  }
+  var appKnownInstalled = launchedAsApp || rememberedInstalled();
+  if (standaloneApp) rememberInstalled();
+
+  function shouldOfferApp() { return isMobile && !appKnownInstalled; }
   function refreshInstallBtns() {
-    var hide = isInstalled();
-    installBtns.forEach(function (b) { if (b) b.hidden = hide; });
+    var show = shouldOfferApp();
+    installBtns.forEach(function (b) {
+      if (!b) return;
+      b.hidden = !show;
+      b.style.display = show ? "" : "none";
+    });
+  }
+  if (isAndroid) {
+    /* באנדרואיד האפליקציה היא ה־APK, וההורדה שלו בדף download.html שבאתר */
+    var lobbyLabel = installBtns[0] && installBtns[0].querySelector("span");
+    var rotateLabel = installBtns[1] && installBtns[1].querySelector("span");
+    if (lobbyLabel) lobbyLabel.textContent = "הורד את האפליקציה";
+    if (rotateLabel) rotateLabel.textContent = "הורד את האפליקציה — נפתחת תמיד לרוחב";
   }
   refreshInstallBtns();
+
+  /* הדפדפן עצמו יודע אם האפליקציה כבר מותקנת במכשיר */
+  if (navigator.getInstalledRelatedApps) {
+    navigator.getInstalledRelatedApps().then(function (apps) {
+      if (apps && apps.length) {
+        appKnownInstalled = true;
+        rememberInstalled();
+        refreshInstallBtns();
+      }
+    }).catch(function () {});
+  }
 
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
@@ -2227,7 +2277,9 @@
   });
   window.addEventListener("appinstalled", function () {
     deferredPrompt = null;
-    installBtns.forEach(function (b) { if (b) b.hidden = true; });
+    appKnownInstalled = true;
+    rememberInstalled();
+    refreshInstallBtns();
     if (overlay) overlay.hidden = true;
   });
 
@@ -2260,19 +2312,15 @@
 
   /* ---- כפתור התקנה ---- */
   function platformSteps() {
-    var ua = navigator.userAgent || "";
-    var ios = /iphone|ipad|ipod/i.test(ua) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    var inApp = /FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(ua);
-    if (inApp) {
+    if (inAppBrowser) {
       return {
         steps: ["לחץ על תפריט <b>⋯</b> או <b>⋮</b> של האפליקציה שבה פתחת את הקישור",
                 "בחר <b>פתח בדפדפן</b> (Chrome או Safari)",
-                "שם לחץ שוב על <b>התקן כאפליקציה</b> בלובי"],
-        note: "בתוך וואטסאפ ואפליקציות דומות הדפדפן חוסם התקנה — מהדפדפן עצמו זה עובד."
+                "שם לחץ שוב על כפתור הורדת האפליקציה בלובי"],
+        note: "בתוך וואטסאפ ואפליקציות דומות הדפדפן חוסם הורדה והתקנה — מהדפדפן עצמו זה עובד."
       };
     }
-    if (ios) {
+    if (isIOS) {
       return {
         steps: ["פתח את המשחק ב־<b>Safari</b>",
                 "לחץ על כפתור <b>השיתוף</b> (ריבוע עם חץ למעלה)",
@@ -2280,19 +2328,18 @@
         note: "באייפון אין כפתור התקנה אוטומטי — ככה מוסיפים ידנית, וזה לוקח עשר שניות."
       };
     }
-    if (/android/i.test(ua)) {
+    if (isAndroid) {
       return {
-        steps: ["פתח את תפריט <b>⋮</b> של Chrome",
-                "בחר <b>התקנת אפליקציה</b> או <b>הוספה למסך הבית</b>",
-                "אשר — והאייקון יופיע במסך הבית"],
-        note: "אם האפשרות לא מופיעה, רענן את הדף ונסה שוב את הכפתור בלובי."
+        steps: ["לחץ על <b>הורד את האפליקציה</b> בלובי, ובדף ההורדה לחץ <b>הורד APK</b>",
+                "פתח את הקובץ שירד ואשר התקנה ממקור לא מוכר",
+                "האייקון יופיע במסך הבית — משם המשחק נפתח במסך מלא לרוחב"],
+        note: "זו אפליקציית אנדרואיד אמיתית, בלי חנות. אחרי ההורדה הכפתור לא יופיע שוב."
       };
     }
     return {
-      steps: ["לחץ על סמל <b>ההתקנה</b> בשורת הכתובת של הדפדפן",
-              "או פתח את תפריט הדפדפן ובחר <b>התקן את מרוץ שקיעה</b>",
-              "אשר — והמשחק ייפתח בחלון משלו, במסך מלא"],
-      note: "עובד ב־Chrome וב־Edge. בדפדפנים אחרים אפשר פשוט לשחק מהקישור."
+      steps: ["פתח את המשחק בדפדפן של הטלפון",
+              "הוסף אותו למסך הבית מתפריט הדפדפן"],
+      note: "במחשב פשוט משחקים מהקישור — אין צורך להתקין כלום."
     };
   }
   function showInstallHelp() {
@@ -2303,15 +2350,25 @@
     overlay.hidden = false;
   }
   function onInstallClick() {
-    if (isInstalled()) return;
-    if (deferredPrompt) {
+    if (!shouldOfferApp()) return;
+    if (isAndroid && !inAppBrowser) {
+      /* הורדת ה־APK נמצאת בדף download.html שבאתר; מרגע זה לא מציעים שוב */
+      appKnownInstalled = true;
+      rememberInstalled();
+      refreshInstallBtns();
+      window.location.assign("download.html");
+      return;
+    }
+    if (deferredPrompt && !inAppBrowser) {
       var promptEvent = deferredPrompt;
       deferredPrompt = null;
       promptEvent["prompt"](); /* חלון ההתקנה של הדפדפן (beforeinstallprompt) */
       if (promptEvent.userChoice) {
         promptEvent.userChoice.then(function (choice) {
           if (choice && choice.outcome === "accepted") {
-            installBtns.forEach(function (b) { if (b) b.hidden = true; });
+            appKnownInstalled = true;
+            rememberInstalled();
+            refreshInstallBtns();
           }
         }).catch(function () {});
       }
@@ -2366,7 +2423,7 @@
         goFullscreen().then(lockLandscape, function () {
           var t = document.getElementById("lobbyToast");
           if (t) {
-            t.textContent = "הדפדפן חסם מסך מלא כאן — פתח את המשחק מהקישור שלו, או התקן כאפליקציה.";
+            t.textContent = "הדפדפן חסם מסך מלא כאן — נסה לפתוח את המשחק מהקישור שלו בדפדפן.";
             t.classList.add("on");
             setTimeout(function () { t.classList.remove("on"); }, 3400);
           }
