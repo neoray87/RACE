@@ -1433,9 +1433,15 @@
       radial-gradient(ellipse at 50% 34%, rgba(17,22,36,.45), rgba(4,6,12,.84) 82%);
     backdrop-filter:blur(7px) saturate(1.15); -webkit-backdrop-filter:blur(7px) saturate(1.15);
     padding-top:calc(14px + env(safe-area-inset-top,0px));
-    padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     justify-content:flex-start; }
   #authOverlay .auth-card { margin-block:auto; }
+  /* display:flex/grid on children must never resurrect a hidden element
+     (that is how the placeholder Google button stayed visible under the
+     real one, showing two Google buttons stacked) */
+  #authOverlay [hidden], .auth-card [hidden],
+  #googleAppLink[hidden], #googleDisabledBtn[hidden], #googleBtn[hidden],
+  #authReturnAppBtn[hidden], #guestBtn[hidden], #authGuestNote[hidden] { display:none !important; }
   .auth-card { width:min(440px,100%); text-align:center; padding:26px 28px 22px; border-radius:24px;
     background:linear-gradient(168deg, rgba(25,31,49,.97), rgba(9,12,20,.98) 58%);
     box-shadow:0 30px 70px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.1); }
@@ -1486,13 +1492,23 @@
   .auth-divider::before, .auth-divider::after { content:""; flex:1; height:1px; }
   .auth-divider::before { background:linear-gradient(90deg,transparent,var(--line)); }
   .auth-divider::after { background:linear-gradient(90deg,var(--line),transparent); }
-  .google-wrap { display:block; width:100%; min-height:48px; }
-  #googleBtn { width:100%; display:flex; justify-content:center; }
+  /* One Google button, in the game's design: the styled pill below is what
+     the player sees; Google's own rendered button sits invisibly on top of
+     it and takes the click (GIS cannot be restyled beyond its themes). */
+  .google-wrap { position:relative; display:block; width:100%; height:46px; }
+  .google-visual { width:100%; height:46px; display:flex; align-items:center; justify-content:center; gap:11px;
+    padding:10px 18px; border-radius:99px; border:1px solid rgba(255,255,255,.22);
+    background:#1b2130; color:#e8ecf4; font-size:15.5px; font-weight:700; opacity:.6; cursor:not-allowed;
+    transition:opacity .15s, border-color .15s, background .15s; }
+  .google-visual.ready { opacity:1; cursor:pointer; }
+  a.google-visual { text-decoration:none; font-family:inherit; }
+  .google-wrap:hover .google-visual.ready { border-color:rgba(255,255,255,.45); background:#232b3d; }
+  .auth-return-app { display:block; margin-top:14px; text-decoration:none; }
+  .google-visual svg { width:20px; height:20px; flex:none; }
+  #googleBtn { position:absolute; inset:0; z-index:2; opacity:0; overflow:hidden; border-radius:99px; }
   #googleBtn:empty { display:none; }
-  .google-disabled { width:100%; min-height:50px; display:flex; align-items:center; justify-content:center; gap:11px;
-    padding:12px 18px; border-radius:99px; border:1px solid rgba(255,255,255,.22);
-    background:#1b2130; color:#e8ecf4; font-size:16px; font-weight:700; opacity:.72; cursor:not-allowed; }
-  .google-disabled svg { width:20px; height:20px; flex:none; }
+  #googleBtn iframe { display:block; width:100% !important; height:100% !important; }
+  .google-wrap:focus-within .google-visual { outline:3px solid var(--gold); outline-offset:2px; }
   .auth-guest { min-height:52px; margin-top:14px; border-radius:15px; font-size:16.5px;
     background:rgba(255,255,255,.04); transition:background .15s, border-color .15s, color .15s, transform .08s; }
   .auth-guest:hover:not([disabled]) { background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.45); color:#fff; }
@@ -1500,7 +1516,7 @@
   .auth-note { margin:12px 0 0; padding:10px 14px; border-radius:13px; background:rgba(255,255,255,.04);
     border:1px solid rgba(255,255,255,.08); font-size:12.5px; font-weight:700; color:var(--muted); line-height:1.65; }
   #googleNote:empty { display:none; }
-  .auth-card button:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  .auth-card button:focus-visible, .auth-card a:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
   .auth-account-name { display:inline-block; font-size:20px; font-weight:900; color:#fff; margin:4px 0 14px;
     padding:8px 22px; border-radius:99px; overflow-wrap:anywhere;
     background:linear-gradient(180deg,var(--red2),var(--red)); box-shadow:0 10px 24px rgba(225,6,0,.38); }
@@ -1543,8 +1559,7 @@
     .auth-field .net-input { min-height:46px; padding:10px 13px; }
     .auth-submit { margin-top:10px; min-height:50px; font-size:19px; }
     .auth-divider { margin:12px 0 10px; }
-    .google-wrap { min-height:44px; }
-    .google-disabled { min-height:44px; padding:9px 16px; }
+    .google-wrap, .google-visual { height:44px; }
     .auth-guest { min-height:46px; margin-top:10px; }
     .auth-note { margin-top:9px; padding:8px 11px; font-size:11.5px; }
   }
@@ -1560,9 +1575,31 @@
     .auth-field .net-input { min-height:46px; padding:10px 13px; }
     .auth-submit { min-height:50px; margin-top:10px; }
     .auth-divider { margin:11px 0 9px; }
-    .google-disabled { min-height:46px; }
     .auth-guest { min-height:46px; margin-top:9px; }
     .auth-note { margin-top:8px; padding:7px 10px; font-size:11.5px; }
+  }
+  /* Short landscape (phone on its side, incl. inside the app): the stacked
+     card is taller than the screen and got cut off, so split it into two
+     columns — form on one side, Google/guest on the other — and let the
+     overlay scroll from the top if it still needs more room. */
+  @media (max-height:560px) and (min-width:560px) {
+    #authOverlay { padding:10px calc(14px + env(safe-area-inset-right,0px))
+      calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))
+      calc(14px + env(safe-area-inset-left,0px)); }
+    .auth-card { width:min(740px,100%); padding:13px 24px 15px; }
+    .auth-logo { margin-bottom:8px; }
+    .auth-logo .flag { width:34px; height:34px; border-radius:10px; }
+    .auth-logo .flag svg { width:22px; height:22px; }
+    .auth-card h1 { font-size:26px; }
+    .auth-card > .sub { display:none; }
+    #authFormBox { display:grid; grid-template-columns:1.12fr .88fr; gap:24px; align-items:center; }
+    .auth-side { border-inline-start:1px solid var(--line); padding-inline-start:24px; }
+    .auth-side .auth-divider { display:none; }
+    .auth-side .auth-guest { margin-top:12px; }
+    .auth-tabs { margin-bottom:10px; }
+    .auth-field { margin-bottom:8px; }
+    .auth-field .net-input { min-height:45px; padding:9px 13px; }
+    .auth-submit { min-height:49px; margin-top:10px; }
   }
   /* ================= mode select (opened by Play) ================= */
   #modeOverlay { z-index:85; } /* above the rotate prompt: choosing a mode works in portrait too */
@@ -1856,6 +1893,7 @@
       <div id="authLoading" hidden>
         <div class="auth-spinner" aria-hidden="true"></div>
         <p class="sub" id="authLoadingText">מתחבר לחשבון שלך…</p>
+        <a class="big-btn auth-return-app" id="authReturnAppBtn" href="#" hidden>חזרה לאפליקציה</a>
         <button class="big-btn" id="authRetryBtn" type="button" hidden>נסה שוב</button>
         <button class="ghost-btn" id="authLoadingGuestBtn" type="button">המשך כאורח בינתיים</button>
       </div>
@@ -1869,6 +1907,7 @@
       </div>
 
       <div id="authFormBox">
+       <div class="auth-main">
         <div class="auth-tabs" role="group" aria-label="התחברות או הרשמה">
           <button type="button" data-auth-tab="login" aria-pressed="true">התחברות</button>
           <button type="button" data-auth-tab="register" aria-pressed="false">הרשמה</button>
@@ -1889,14 +1928,18 @@
           <div class="auth-status" id="authStatus" role="status" aria-live="polite"></div>
           <button class="big-btn auth-submit" id="authSubmit" type="submit">התחברות</button>
         </form>
+       </div>
+       <div class="auth-side">
         <div class="auth-divider">או</div>
-        <div class="google-wrap">
+        <div class="google-wrap" id="googleWrap">
+          <button class="google-visual" id="googleDisabledBtn" type="button" disabled tabindex="-1" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>המשך עם Google</button>
+          <a class="google-visual ready" id="googleAppLink" href="https://neoray87.github.io/RACE/?appLogin=1" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>המשך עם Google</a>
           <div id="googleBtn"></div>
-          <button class="google-disabled" id="googleDisabledBtn" type="button" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>המשך עם Google</button>
         </div>
         <p class="auth-note" id="googleNote">בודק אם כניסת גוגל מופעלת בשרת…</p>
         <button class="ghost-btn auth-guest" id="guestBtn" type="button">המשך כאורח</button>
-        <p class="auth-note">אורח: ההתקדמות נשמרת במכשיר הזה (קוקיז). מחובר: נשמרת בשרת, וגם אם תחליף מכשיר היא תחכה לך.</p>
+        <p class="auth-note" id="authGuestNote">אורח: ההתקדמות נשמרת במכשיר הזה (קוקיז). מחובר: נשמרת בשרת, וגם אם תחליף מכשיר היא תחכה לך.</p>
+       </div>
       </div>
     </div>
   </div>
@@ -9474,15 +9517,36 @@ function updateCamera(dt) {
   window.__authOpen = true;
   var AUTH_DEFAULT_API = "https://race-t2l9.onrender.com";
   var authEl = {};
-  ["authOverlay", "authCloseBtn", "authSub", "authLoading", "authLoadingText", "authRetryBtn",
+  ["authOverlay", "authCloseBtn", "authSub", "authLoading", "authLoadingText", "authRetryBtn", "authReturnAppBtn",
    "authLoadingGuestBtn", "authAccountBox", "authAccountName", "authContinueBtn", "authLogoutBtn",
    "authFormBox", "authForm", "authUsernameField", "authUsername", "authIdentifier", "authIdLabel",
-   "authPassword", "authStatus", "authSubmit", "googleBtn", "googleDisabledBtn", "googleNote",
-   "guestBtn", "accountBtn", "accountName", "accountAction", "profileName", "profileAvatar"]
+   "authPassword", "authStatus", "authSubmit", "googleWrap", "googleBtn", "googleDisabledBtn", "googleAppLink", "googleNote",
+   "guestBtn", "authGuestNote", "accountBtn", "accountName", "accountAction", "profileName", "profileAvatar"]
     .forEach(function (id) { authEl[id] = document.getElementById(id); });
   var auth = { mode: "none", user: null, token: "", entered: false, busy: false,
                tab: "login", displayName: "נהוראי", guestApplied: false };
   var lastSavedSnapshot = "", saveInFlight = false, saveDebounce = 0;
+  /* App login round-trip: Google blocks OAuth inside the Android WebView,
+     and a player who registered with Google has no password to type there.
+     So in the app the Google button is a plain link that the APK opens in
+     the phone's browser with ?appLogin=1; after a successful sign-in there
+     we hand the token back through race://auth?token=…, and the app loads
+     the game with ?token=…, which is stored, used to sign in and pull the
+     save, then scrubbed from the address. */
+  var authQuery = null;
+  try { authQuery = new URLSearchParams(location.search); } catch (e) { /* very old browser */ }
+  var urlAuthToken = authQuery ? (authQuery.get("token") || "") : "";
+  var appLoginReturn = !!(authQuery && authQuery.get("appLogin") === "1" && !urlAuthToken);
+  var appReturnStarted = false;
+  function clearAuthQueryParam(name) {
+    try {
+      var q = new URLSearchParams(location.search);
+      if (!q.has(name)) return;
+      q.delete(name);
+      var qs = q.toString();
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+    } catch (e) { /* sandboxed frame: the token still works in memory */ }
+  }
 
   function authApiBase() {
     var v = (netEl.netServer && netEl.netServer.value || "").trim()
@@ -9541,6 +9605,11 @@ function updateCamera(dt) {
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  if (urlAuthToken) {
+    cookieSet("race_token", urlAuthToken, 180);
+    lsSet("race_token", urlAuthToken);
+  }
+  if (authQuery && authQuery.has("token")) clearAuthQueryParam("token");
 
   /* ---- the save: everything the player has earned + settings ---- */
   function collectSave() {
@@ -9745,6 +9814,7 @@ function updateCamera(dt) {
     authEl.authCloseBtn.hidden = !auth.entered;
     authEl.authOverlay.hidden = false;
     window.__authOpen = true;
+    renderGoogleBtn(); /* width may have changed while the card was hidden */
   }
   function authHide() {
     authEl.authOverlay.hidden = true;
@@ -9771,7 +9841,9 @@ function updateCamera(dt) {
     authEl.authIdLabel.textContent = reg ? "אימייל" : "אימייל או שם משתמש";
     authEl.authIdentifier.autocomplete = reg ? "email" : "username";
     authEl.authPassword.autocomplete = reg ? "new-password" : "current-password";
-    authEl.authSub.textContent = reg
+    authEl.authSub.textContent = appLoginReturn
+      ? "התחבר כאן בדפדפן עם Google או אימייל — מיד אחרי הכניסה תחזור לאפליקציה מחובר."
+      : reg
       ? "חשבון אחד, וההתקדמות שלך נשמרת בשרת — מטבעות, רכבים, מפות והכול."
       : "התחבר כדי שהמטבעות, הרכבים והמפות שלך יישמרו בחשבון ויחכו לך בכל מכשיר.";
     authStatus("");
@@ -9797,6 +9869,22 @@ function updateCamera(dt) {
       (user.email ? String(user.email).split("@")[0] : "");
     return String(n || auth.displayName).trim().slice(0, 24) || auth.displayName;
   }
+  function returnToApp(auto) {
+    var url = "race://auth?token=" + encodeURIComponent(auth.token);
+    authEl.authReturnAppBtn.href = url;
+    authEl.authReturnAppBtn.hidden = false;
+    authEl.authRetryBtn.hidden = true;
+    authEl.authLoadingGuestBtn.hidden = true;
+    authEl.authLoadingText.textContent = auto
+      ? "מחובר כ" + auth.displayName + "! חוזר לאפליקציה… אם לא חזרת אוטומטית, לחץ על הכפתור."
+      : "כבר מחובר כאן כ" + auth.displayName + ". לחץ על הכפתור כדי לחזור לאפליקציה מחובר.";
+    authShow("loading");
+    clearAuthQueryParam("appLogin"); /* a later refresh stays in the browser */
+    if (auto && !appReturnStarted) {
+      appReturnStarted = true;
+      window.location.assign(url);
+    }
+  }
   function enterUser(data, opts) {
     opts = opts || {};
     auth.token = data.token || auth.token;
@@ -9820,6 +9908,7 @@ function updateCamera(dt) {
       pushSave(false); /* initialise the account's save row */
     }
     updateAccountUI();
+    if (appLoginReturn && auth.token) { returnToApp(!opts.existingSession); return; }
     authHide();
     if (!opts.silent) showToast("שלום " + auth.displayName + "! ההתקדמות שלך נשמרת בחשבון.");
   }
@@ -9845,13 +9934,49 @@ function updateCamera(dt) {
     else authStatus(authErrText(r), "err");
   }
 
-  /* ---- Google (client id comes from the server, so it can be set later) ---- */
+  /* ---- Google (client id comes from the server, so it can be set later) ----
+     Inside the Android app (a WebView) Google blocks OAuth outright with
+     400 invalid_request — and hiding the button would strand anyone who
+     registered with Google, since they have no password. So there the one
+     styled pill becomes a plain link to the game in the phone's browser
+     (?appLogin=1), which the APK opens outside the app; signing in there
+     returns through race://auth?token=… (see returnToApp). In a real
+     browser the same pill carries Google's own button invisibly on top of
+     it, so there is never a second, duplicate Google button either way. */
+  var authInWebView = /Android/i.test(navigator.userAgent || "") &&
+    /;\s*wv\)/i.test(navigator.userAgent || "");
+  var googleReady = false, googleBtnWidth = 0;
+  function googleUnavailable(msg) {
+    authEl.googleWrap.hidden = true;
+    authEl.googleNote.textContent = msg;
+  }
+  function renderGoogleBtn() {
+    if (!googleReady || !window.google) return;
+    var w = Math.round(authEl.googleWrap.clientWidth || 0);
+    if (w < 120) return; /* card hidden right now; authShow re-renders */
+    w = Math.min(400, Math.max(200, w));
+    if (w === googleBtnWidth && authEl.googleBtn.firstChild) return;
+    googleBtnWidth = w;
+    authEl.googleBtn.innerHTML = "";
+    google.accounts.id.renderButton(authEl.googleBtn, {
+      theme: "filled_black", size: "large", shape: "pill",
+      text: "continue_with", locale: "he", width: w, logo_alignment: "left"
+    });
+  }
   function initGoogle() {
+    if (authInWebView) {
+      authEl.googleWrap.hidden = false;
+      authEl.googleDisabledBtn.hidden = true;
+      authEl.googleBtn.hidden = true;
+      authEl.googleAppLink.hidden = false;
+      authEl.googleNote.textContent =
+        "כניסת Google נפתחת בדפדפן של הטלפון, ואחריה תחזור לכאן מחובר אוטומטית — גם אם נרשמת עם Google ואין לך סיסמה.";
+      return;
+    }
     authApi("/api/config", { timeout: 20000 }).then(function (r) {
       var cid = r.ok && r.data && r.data.googleClientId;
       if (!cid) {
-        authEl.googleNote.textContent =
-          "כניסת גוגל עוד לא הופעלה בשרת (חסר Google Client ID). אפשר להתחבר עם אימייל וסיסמה, או להמשיך כאורח.";
+        googleUnavailable("כניסת גוגל עוד לא הופעלה בשרת (חסר Google Client ID). אפשר להתחבר עם אימייל וסיסמה, או להמשיך כאורח.");
         return;
       }
       var sc = document.createElement("script");
@@ -9871,28 +9996,30 @@ function updateCamera(dt) {
                 }, function (e) { authFail(e, null); });
             }
           });
-          /* full card width, dark theme to sit inside the login card */
-          var gw = Math.round(Math.min(388, Math.max(240,
-            (authEl.googleBtn.parentElement.clientWidth || 320))));
-          google.accounts.id.renderButton(authEl.googleBtn, {
-            theme: "filled_black", size: "large", shape: "pill",
-            text: "continue_with", locale: "he", width: gw, logo_alignment: "left"
-          });
-          authEl.googleDisabledBtn.hidden = true;
-          authEl.googleNote.textContent = "";
+          googleReady = true;
+          authEl.googleDisabledBtn.disabled = false;
+          authEl.googleDisabledBtn.classList.add("ready");
+          authEl.googleNote.textContent = appLoginReturn
+            ? "אחרי הכניסה תחזור אוטומטית לאפליקציה."
+            : "";
+          renderGoogleBtn();
         } catch (e) {
-          authEl.googleNote.textContent = "כניסת גוגל לא נטענה בדפדפן הזה — אפשר להתחבר עם אימייל וסיסמה.";
+          googleUnavailable("כניסת גוגל לא נטענה בדפדפן הזה — אפשר להתחבר עם אימייל וסיסמה.");
         }
       };
       sc.onerror = function () {
-        authEl.googleNote.textContent = "כניסת גוגל לא נטענה — אפשר להתחבר עם אימייל וסיסמה, או כאורח.";
+        googleUnavailable("כניסת גוגל לא נטענה — אפשר להתחבר עם אימייל וסיסמה, או כאורח.");
       };
       document.head.appendChild(sc);
     }, function () {
-      authEl.googleNote.textContent =
-        "השרת לא עונה כרגע, אז כניסת גוגל לא זמינה. אפשר להמשיך כאורח — ההתקדמות תישמר במכשיר.";
+      googleUnavailable("השרת לא עונה כרגע, אז כניסת גוגל לא זמינה. אפשר להמשיך כאורח — ההתקדמות תישמר במכשיר.");
     });
   }
+  var googleResizeTimer = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(googleResizeTimer);
+    googleResizeTimer = setTimeout(renderGoogleBtn, 250);
+  });
 
   /* ---- wiring ---- */
   document.querySelectorAll("[data-auth-tab]").forEach(function (b) {
@@ -9971,7 +10098,8 @@ function updateCamera(dt) {
     authEl.authLoadingText.textContent = "מתחבר לחשבון שלך… (השרת החינמי לפעמים מתעורר לאט)";
     authApi("/api/me", { timeout: 45000 }).then(function (r) {
       if (r.ok && r.data && r.data.user) {
-        enterUser({ token: auth.token, user: r.data.user, save: r.data.save }, { silent: true });
+        enterUser({ token: auth.token, user: r.data.user, save: r.data.save },
+                  { silent: true, existingSession: true });
         showToast("ברוך שובך, " + auth.displayName + "!");
       } else if (r.status === 401 || r.status === 403) {
         auth.token = ""; cookieDel("race_token"); lsDel("race_token");
@@ -9989,10 +10117,16 @@ function updateCamera(dt) {
   }
 
   /* ---- first screen: account if we have one, guest if chosen before, else login ---- */
+  if (appLoginReturn) {
+    /* came from the app to sign in: guest play here would not return a token */
+    authEl.guestBtn.hidden = true;
+    authEl.authGuestNote.hidden = true;
+    authEl.authLoadingGuestBtn.hidden = true;
+  }
   authSetTab("login");
   updateAccountUI();
   initGoogle();
-  auth.token = cookieGet("race_token") || lsGet("race_token");
+  auth.token = urlAuthToken || cookieGet("race_token") || lsGet("race_token");
   if (auth.token) {
     authAutoLogin();
   } else if ((cookieGet("race_guest") || lsGet("race_guest")) && readGuestSave()) {
